@@ -1,0 +1,121 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DnDGallery.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
+        x:Class="DnDGallery.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Dungeon Gallery"
+        MinWidth="400" MinHeight="400"
+        Width="900" Height="600">
+
+  <!--<Design.DataContext>
+    --><!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) --><!--
+    <vm:MainWindowViewModel/>
+  </Design.DataContext>-->
+  <DockPanel LastChildFill="True" Background="Gray">
+    <!--<Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_Open..."/>
+        <Separator/>
+        <MenuItem Header="_Exit"/>
+      </MenuItem>
+      <MenuItem Header="_Edit">
+        <MenuItem Header="Copy"/>
+        <MenuItem Header="Paste"/>
+      </MenuItem>
+    </Menu>-->
+    <Panel DockPanel.Dock="Bottom" Height="20" Background="DarkGray" >
+      <TextBlock Text="{Binding Log}" Margin="2" Foreground="Gray" VerticalAlignment="Center"/>
+    </Panel>
+    <Border DockPanel.Dock="Bottom" Height="200" CornerRadius="5" Margin="5 0 5 5" Background="White">
+      <StackPanel Orientation="Vertical">
+        <StackPanel Orientation="Horizontal" Margin="5" Spacing="5">
+          <Button ToolTip.Tip="Вставить из буфера обмена">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource copy_image_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Добавить изображение">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource image_add_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Добавить папку с изображениями">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource folder_add_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Удалить изображение" Margin="20 0 0 0">
+            <PathIcon Height="20" Width="20" Foreground="Red" Data="{StaticResource delete_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Очистить галерею">
+            <PathIcon Height="20" Width="20" Foreground="Red" Data="{StaticResource dismiss_circle_regular}"/>
+          </Button>
+        </StackPanel>
+        <ListBox ScrollViewer.HorizontalScrollBarVisibility="Visible" ItemsSource="{Binding Images}" Height="150">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="Black" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center" Height="100" Width="100">
+                <TextBlock Text="{Binding}"/>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Border>
+    <Border DockPanel.Dock="Left" Width="200" CornerRadius="5" Margin="5" Background="White">
+      <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="200" HorizontalAlignment="Center" >
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5" HorizontalAlignment="Center" >
+          <Button ToolTip.Tip="Запустить сцену" Command="{Binding TestCommand}" Width="180" Background="LightGreen">
+            <PathIcon Height="20" Width="20" Foreground="Green" Data="{StaticResource play_regular}"/>
+          </Button>
+        </StackPanel>
+        <ListBox Grid.Row="1" ScrollViewer.VerticalScrollBarVisibility="Auto" >
+          <ListBoxItem Content="Scene1"/>
+          <ListBoxItem Content="Scene2"/>
+          <ListBoxItem Content="Scene3"/>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="5" HorizontalAlignment="Center">
+          <Button ToolTip.Tip="Новая сцена">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource tab_new_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Переименовать сцену">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource rename_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Очистить сцену" HorizontalAlignment="Right">
+            <PathIcon Height="20" Width="20" Foreground="Red" Data="{StaticResource dismiss_circle_regular}"/>
+          </Button>
+          <Button ToolTip.Tip="Удалить сцену">
+            <PathIcon Height="20" Width="20" Foreground="Red" Data="{StaticResource delete_regular}"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Right" Width="50" CornerRadius="5" Margin="5" Background="White">
+      <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
+        <ToggleButton ToolTip.Tip="Развернуть окно демонстрации на весь экран" Command="{Binding DemonstrationWindowFullScreen}" CommandParameter="{Binding $self.IsChecked}">
+          <PathIcon Height="40" Width="20" Foreground="Black" Data="{StaticResource slide_size_regular}"/>
+        </ToggleButton>
+        <Button>
+          <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource timer_regular}"/>
+        </Button>
+        <Button>
+          <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource slide_size_regular}"/>
+        </Button>
+      </StackPanel>
+    </Border>
+    <Border BorderThickness="1" Margin="0 5" Background="Blue">
+      <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
+        <Border Grid.Row="0" Grid.Column="1" BorderThickness="1" Grid.RowSpan="2" BorderBrush="White"></Border>
+        <Border Grid.Row="0" Grid.Column="0" BorderThickness="1" BorderBrush="White"></Border>
+        <Border Grid.Row="0" Grid.Column="2" BorderThickness="1" BorderBrush="White"></Border>
+        <Border Grid.Row="1" Grid.Column="0" BorderThickness="1" BorderBrush="White"></Border>
+        <Border Grid.Row="1" Grid.Column="2" BorderThickness="1" BorderBrush="White"></Border>
+      </Grid>
+    </Border>
+  </DockPanel>
+
+</Window>
