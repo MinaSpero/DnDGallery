@@ -24,7 +24,7 @@ namespace DnDGallery.ViewModels
         public PanelSet PanelSet
         {
             get { return _panelSet; }
-            set { SetProperty(ref _panelSet, value); }
+            set { SetProperty(ref _panelSet, value);}
         }
 
 
@@ -50,15 +50,15 @@ namespace DnDGallery.ViewModels
         }
         
 
-        private ObservableCollection<Bitmap> _images;
-        public ObservableCollection<Bitmap> ImagesGallery
+        private ObservableCollection<Bitmap> _imageList;
+        public ObservableCollection<Bitmap> ImageList
         {
-            get { return _images; }
-            set { SetProperty(ref _images, value); }
+            get { return _imageList; }
+            set { SetProperty(ref _imageList, value); }
         }
 
         private Bitmap _selectedImage;
-        public Bitmap SelectedImage
+        public Bitmap? SelectedImage
         {
             get { return _selectedImage; }
             set { SetProperty(ref _selectedImage, value); }
@@ -67,9 +67,14 @@ namespace DnDGallery.ViewModels
 
         public MainWindowViewModel()
         {
+            ImageList = new ObservableCollection<Bitmap>();
             PanelSet = new PanelSet();
+            PanelSet.CentralPanel.ImageAddedEvent += ImageAddedEvent;
+            PanelSet.TLPanel.ImageAddedEvent += ImageAddedEvent;
+            PanelSet.TRPanel.ImageAddedEvent += ImageAddedEvent;
+            PanelSet.BLPanel.ImageAddedEvent += ImageAddedEvent;
+            PanelSet.BRPanel.ImageAddedEvent += ImageAddedEvent;
 
-            ImagesGallery = new ObservableCollection<Bitmap>();
             WebToggleChecked = false;
             WebUrl = string.Empty;
 
@@ -105,7 +110,7 @@ namespace DnDGallery.ViewModels
                 foreach (var file in files)
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
-                    ImagesGallery.Add(newImage);
+                    ImageList.Insert(0, newImage);
                 }
             }
             Log = $"Добавлено {files.Count} изображений";
@@ -119,8 +124,8 @@ namespace DnDGallery.ViewModels
                 response.EnsureSuccessStatusCode();
                 var data = await response.Content.ReadAsByteArrayAsync();
                 Bitmap newImage = new Bitmap(new MemoryStream(data));
-                ImagesGallery.Add(newImage);
-                Log = @"Загружено изображение из сети";
+                ImageList.Insert(0, newImage);
+                Log = "Загружено изображение из сети";
             }
             catch (HttpRequestException ex)
             {
@@ -134,41 +139,15 @@ namespace DnDGallery.ViewModels
         {
             if (SelectedImage != null)
             {
-                ImagesGallery.Remove(SelectedImage);
+                ImageList.Remove(SelectedImage);
                 Log = "Изображение удалено";
             }
         }
         public void DeleteAllImages()
         {
-            ImagesGallery.Clear();
+            ImageList.Clear();
             Log = "Библиотека изображений очищена";
             
-        }
-
-        public void PlaceImage(string place)
-        {
-            switch (place)
-            {
-                case "C":
-                    PanelSet.CentralPanel.SetImage(SelectedImage);
-                    break;
-                case "TL":
-                    PanelSet.TLPanel.SetImage(SelectedImage);
-                    break;
-                case "TR":
-                    PanelSet.TRPanel.SetImage(SelectedImage);
-                    break;
-                case "BL":
-                    PanelSet.BLPanel.SetImage(SelectedImage);
-                    break;
-                case "BR":
-                    PanelSet.BRPanel.SetImage(SelectedImage);
-                    break;
-                default:
-                    break;
-            }
-            SelectedImage = null;
-
         }
 
         public void DemonstrationWindowFullScreen(bool state)
@@ -184,6 +163,11 @@ namespace DnDGallery.ViewModels
 
             if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
             else _demonstrationWindow.WindowState = WindowState.Normal;
+        }
+
+        public void ImageAddedEvent(object sender, EventArgs e)
+        {
+            SelectedImage = null;
         }
     }
 }

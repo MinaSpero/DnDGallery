@@ -1,4 +1,5 @@
-﻿using Avalonia.Media.Imaging;
+﻿using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DnDGallery.ViewModels;
 using DnDGallery.Views;
@@ -18,6 +19,9 @@ namespace DnDGallery.Models
         private PanelItem _trPanel;
         private PanelItem _blPanel;
         private PanelItem _brPanel;
+        private bool _fullStreenMode;
+
+        private PanelItem _fsPanel;
         public PanelItem CentralPanel 
         { 
             get { return _centralPanel; }
@@ -43,6 +47,16 @@ namespace DnDGallery.Models
             get { return _brPanel; }
             set { SetProperty(ref _brPanel, value); }
         }
+        public bool FullScreenMode
+        {
+            get { return _fullStreenMode; }
+            set { SetProperty(ref _fullStreenMode, value); SetAllOpacity(); }
+        }
+        public PanelItem FSPanel
+        {
+            get { return _fsPanel; }
+            set { SetProperty(ref _fsPanel, value); }
+        }
 
         public PanelSet() 
         { 
@@ -51,6 +65,42 @@ namespace DnDGallery.Models
             TRPanel = new PanelItem();
             BLPanel = new PanelItem();
             BRPanel = new PanelItem();
+
+            FSPanel = new PanelItem();
+            FullScreenMode = false;
+
+            CentralPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+            TLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+            TRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+            BLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+            BRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+        }
+
+        public void ChangeFullScreenStateEvent(object sender, EventArgs e)
+        {
+            if (((PanelItem)sender).FullScreen)
+            {
+                FSPanel = (PanelItem)sender;
+                if ((PanelItem)sender != CentralPanel) CentralPanel.FullScreen = false;
+                if ((PanelItem)sender != TLPanel) TLPanel.FullScreen = false;
+                if ((PanelItem)sender != TRPanel) TRPanel.FullScreen = false;
+                if ((PanelItem)sender != BLPanel) BLPanel.FullScreen = false;
+                if ((PanelItem)sender != BRPanel) BRPanel.FullScreen = false;
+                FullScreenMode = true;
+            }                 
+            else
+            {
+                FullScreenMode = false;
+            }
+        }
+
+        public void SetAllOpacity()
+        {
+            CentralPanel.SetOpacity(FullScreenMode);
+            TLPanel.SetOpacity(FullScreenMode);
+            TRPanel.SetOpacity(FullScreenMode);
+            BLPanel.SetOpacity(FullScreenMode);
+            BRPanel.SetOpacity(FullScreenMode);
         }
     }
 }

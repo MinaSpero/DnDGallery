@@ -6,35 +6,37 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="DnDGallery.DemonstrationView"
         x:DataType="vm:DemonstrationViewModel"
+        xmlns:panel="using:DnDGallery.Models"
+        Icon="/Assets/d20-icon.ico"
         Title="DemonstrationView"
         MinWidth="200" MinHeight="100"
         Width="1000" Height="700">
-  <Border BorderThickness="1" Background="Black">
+  <Window.DataTemplates>
+    <DataTemplate DataType="{x:Type panel:PanelItem}" >
+      <Grid>
+        <Image Source="{Binding Image}"/>
+      </Grid>
+    </DataTemplate>
+  </Window.DataTemplates>
+  <Border Background="Black">
     <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
-      <Border Grid.Row="0" Grid.Column="1" BorderThickness="1" Grid.RowSpan="2">
-        <Grid>
-          <Image Source="{Binding PanelSet.CentralPanel.Image}"/>
-        </Grid>
+      <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.CentralPanel}"/>
       </Border>
-      <Border Grid.Row="0" Grid.Column="0" BorderThickness="1">
-        <Grid>
-          <Image Source="{Binding PanelSet.TLPanel.Image}"/>
-        </Grid>
+      <Border Grid.Row="0" Grid.Column="0" IsVisible="{Binding !PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.TLPanel}"/>
       </Border>
-      <Border Grid.Row="0" Grid.Column="2" BorderThickness="1">
-        <Grid>
-          <Image Source="{Binding PanelSet.TRPanel.Image}"/>
-        </Grid>
+      <Border Grid.Row="0" Grid.Column="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.TRPanel}"/>
       </Border>
-      <Border Grid.Row="1" Grid.Column="0" BorderThickness="1">
-        <Grid>
-          <Image Source="{Binding PanelSet.BLPanel.Image}"/>
-        </Grid>
+      <Border Grid.Row="1" Grid.Column="0" IsVisible="{Binding !PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.BLPanel}"/>
       </Border>
-      <Border Grid.Row="1" Grid.Column="2" BorderThickness="1">
-        <Grid>
-          <Image Source="{Binding PanelSet.BRPanel.Image}"/>
-        </Grid>
+      <Border Grid.Row="1" Grid.Column="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.BRPanel}"/>
+      </Border>
+      <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Grid.ColumnSpan="3" IsVisible="{Binding PanelSet.FullScreenMode}">
+        <ContentControl Content="{Binding PanelSet.FSPanel}"/>
       </Border>
     </Grid>
   </Border>
