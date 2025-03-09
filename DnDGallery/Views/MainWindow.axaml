@@ -135,7 +135,7 @@
         </Button>
       </StackPanel>
     </Border>
-    <Border BorderThickness="1" Margin="0 5" Background="Black">
+    <Border BorderThickness="1" Margin="0 5" Background="#202020">
       <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
         <Border Grid.Row="0" Grid.Column="1" BorderThickness="1" Grid.RowSpan="2" BorderBrush="White">
           <ContentControl Content="{Binding PanelSet.CentralPanel}"/>

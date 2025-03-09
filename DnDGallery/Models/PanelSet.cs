@@ -90,7 +90,7 @@ namespace DnDGallery.Models
             }                 
             else
             {
-                FullScreenMode = false;
+                if ((PanelItem)sender == FSPanel) FullScreenMode = false;
             }
         }
 
