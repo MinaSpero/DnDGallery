@@ -7,7 +7,7 @@
         x:Class="DnDGallery.DemonstrationView"
         x:DataType="vm:DemonstrationViewModel"
         xmlns:panel="using:DnDGallery.Models"
-        Icon="/Assets/d20-icon.ico"
+        Icon="/Assets/DG-icon.ico"
         Title="DemonstrationView"
         MinWidth="200" MinHeight="100"
         Width="1000" Height="700">

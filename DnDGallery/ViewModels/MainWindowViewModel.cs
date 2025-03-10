@@ -87,11 +87,20 @@ namespace DnDGallery.ViewModels
             _demonstrationWindow.Show();
 
             Log = "";
+
+            DemoScript();
+
         }
 
-        public void TestCommand()
+        public void DemoScript()
         {
-            Log += "!";
+            Bitmap newImage = new Bitmap("DG demo.png");
+            ImageList.Insert(0, newImage);
+
+            PanelSet.CentralPanel.AddSingleImage(newImage);
+            PanelSet.CentralPanel.FullScreen = true;
+
+            Log = "Добро пожаловать в Dungeon Gallery!";
         }
 
         public async Task OpenImages()

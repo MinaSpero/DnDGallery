@@ -7,7 +7,7 @@
         x:Class="DnDGallery.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
-        Icon="/Assets/d20-icon.ico"
+        Icon="/Assets/DG-icon.ico"
         Title="Dungeon Gallery"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
@@ -97,7 +97,7 @@
     <Border DockPanel.Dock="Left" Width="200" CornerRadius="5" Margin="5" Background="White">
       <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="200" HorizontalAlignment="Center" >
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5" HorizontalAlignment="Center" >
-          <Button ToolTip.Tip="Запустить сцену" Command="{Binding TestCommand}" Width="180" Background="LightGreen">
+          <Button ToolTip.Tip="Запустить сцену" Width="180" Background="LightGreen">
             <PathIcon Height="20" Width="20" Foreground="Green" Data="{StaticResource play_regular}"/>
           </Button>
         </StackPanel>
