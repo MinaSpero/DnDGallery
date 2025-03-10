@@ -94,7 +94,7 @@
         </ListBox>
       </StackPanel>
     </Border>
-    <Border DockPanel.Dock="Left" Width="200" CornerRadius="5" Margin="5" Background="White">
+    <Border DockPanel.Dock="Left" Width="200" CornerRadius="5" Margin="5 5 0 5" Background="White">
       <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="200" HorizontalAlignment="Center" >
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5" HorizontalAlignment="Center" >
           <Button ToolTip.Tip="Запустить сцену" Width="180" Background="LightGreen">
@@ -102,9 +102,9 @@
           </Button>
         </StackPanel>
         <ListBox Grid.Row="1" SelectionMode="AlwaysSelected" ScrollViewer.VerticalScrollBarVisibility="Auto" >
-          <ListBoxItem Content="Scene1"/>
-          <ListBoxItem Content="Scene2"/>
-          <ListBoxItem Content="Scene3"/>
+          <ListBoxItem Content="Сцена"/>
+          <!--<ListBoxItem Content="Scene2"/>
+          <ListBoxItem Content="Scene3"/>-->
         </ListBox>
         <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="5" HorizontalAlignment="Center">
           <Button ToolTip.Tip="Новая сцена">
@@ -122,7 +122,7 @@
         </StackPanel>
       </Grid>
     </Border>
-    <Border DockPanel.Dock="Right" Width="50" CornerRadius="5" Margin="5" Background="White">
+    <Border DockPanel.Dock="Right" Width="50" CornerRadius="5" Margin="0 5 5 5" Background="White">
       <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
         <ToggleButton ToolTip.Tip="Развернуть окно демонстрации на весь экран" Command="{Binding DemonstrationWindowFullScreen}" CommandParameter="{Binding $self.IsChecked}">
           <PathIcon Height="40" Width="20" Foreground="Black" Data="{StaticResource slide_size_regular}"/>
@@ -135,7 +135,7 @@
         </Button>
       </StackPanel>
     </Border>
-    <Border BorderThickness="1" Margin="0 5" Background="#202020">
+    <Border BorderThickness="1" Margin="5" Background="#202020">
       <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
         <Border Grid.Row="0" Grid.Column="1" BorderThickness="1" Grid.RowSpan="2" BorderBrush="White">
           <ContentControl Content="{Binding PanelSet.CentralPanel}"/>

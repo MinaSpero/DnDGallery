@@ -8,9 +8,9 @@
         x:DataType="vm:DemonstrationViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="DemonstrationView"
+        Title="Демонстрация"
         MinWidth="200" MinHeight="100"
-        Width="1000" Height="700">
+        Width="900" Height="600">
   <Window.DataTemplates>
     <DataTemplate DataType="{x:Type panel:PanelItem}" >
       <Grid>
