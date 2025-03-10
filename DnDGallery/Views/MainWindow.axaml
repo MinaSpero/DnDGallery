@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery"
+        Title="Dungeon Gallery v0.1"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
