@@ -94,13 +94,21 @@ namespace DnDGallery.ViewModels
 
         public void DemoScript()
         {
-            Bitmap newImage = new Bitmap("DG demo.png");
-            ImageList.Insert(0, newImage);
+            try
+            {
+                Bitmap newImage = new Bitmap("DG demo.png");
+                //ImageList.Insert(0, newImage);
 
-            PanelSet.CentralPanel.AddSingleImage(newImage);
-            PanelSet.CentralPanel.FullScreen = true;
+                PanelSet.CentralPanel.AddSingleImage(newImage);
+                PanelSet.CentralPanel.FullScreen = true;
+                Log = "Добро пожаловать в Dungeon Gallery!";
 
-            Log = "Добро пожаловать в Dungeon Gallery!";
+            }
+            catch (Exception ex) 
+            {
+                Log = ex.Message;
+            }
+
         }
 
         public async Task OpenImages()
