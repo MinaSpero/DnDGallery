@@ -1,17 +1,22 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
 using DnDGallery.Models;
 using DnDGallery.Views;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using static System.Net.WebRequestMethods;
 
 namespace DnDGallery.ViewModels
 {
@@ -19,12 +24,13 @@ namespace DnDGallery.ViewModels
     {
         private Window _mainWindow;
         private Window _demonstrationWindow;
+        private int _scenesCount;
 
-        private PanelSet _panelSet;
-        public PanelSet PanelSet
+        private PanelSet _demPanelSet;
+        public PanelSet DemPanelSet
         {
-            get { return _panelSet; }
-            set { SetProperty(ref _panelSet, value);}
+            get { return _demPanelSet; }
+            set { SetProperty(ref _demPanelSet, value);}
         }
 
 
@@ -48,7 +54,33 @@ namespace DnDGallery.ViewModels
             get { return _webUrl; }
             set { SetProperty(ref _webUrl, value); }
         }
-        
+
+        private ObservableCollection<PanelSet> _scenes;
+        public ObservableCollection<PanelSet> Scenes
+        {
+            get { return _scenes; }
+            set { SetProperty(ref _scenes, value); }
+        }
+
+        private PanelSet _selectedPanelSet;
+        public PanelSet SelectedPanelSet
+        {
+            get { return _selectedPanelSet; }
+            set { SetProperty(ref _selectedPanelSet, value); }
+        }
+        private bool _renameToggleChecked;
+        public bool RenameToggleChecked
+        {
+            get { return _renameToggleChecked; }
+            set { SetProperty(ref _renameToggleChecked, value); }
+        }
+        private string _newName;
+        public string NewName
+        {
+            get { return _newName; }
+            set { SetProperty(ref _newName, value); }
+        }
+
 
         private ObservableCollection<Bitmap> _imageList;
         public ObservableCollection<Bitmap> ImageList
@@ -65,24 +97,24 @@ namespace DnDGallery.ViewModels
         }
 
 
+
         public MainWindowViewModel()
         {
             ImageList = new ObservableCollection<Bitmap>();
-            PanelSet = new PanelSet();
-            PanelSet.CentralPanel.ImageAddedEvent += ImageAddedEvent;
-            PanelSet.TLPanel.ImageAddedEvent += ImageAddedEvent;
-            PanelSet.TRPanel.ImageAddedEvent += ImageAddedEvent;
-            PanelSet.BLPanel.ImageAddedEvent += ImageAddedEvent;
-            PanelSet.BRPanel.ImageAddedEvent += ImageAddedEvent;
+            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedEvent);
+            SelectedPanelSet.IsActive = true;
+            Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
+            _scenesCount = 1;
+
+            DemPanelSet = SelectedPanelSet;
 
             WebToggleChecked = false;
             WebUrl = string.Empty;
-
-            //_mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
+            RenameToggleChecked = false;
 
             _demonstrationWindow = new DemonstrationView
             {
-                DataContext = new DemonstrationViewModel(PanelSet)
+                DataContext = new DemonstrationViewModel(DemPanelSet)
             };
             _demonstrationWindow.Show();
 
@@ -99,8 +131,8 @@ namespace DnDGallery.ViewModels
                 Bitmap newImage = new Bitmap("DG demo.png");
                 //ImageList.Insert(0, newImage);
 
-                PanelSet.CentralPanel.AddSingleImage(newImage);
-                PanelSet.CentralPanel.FullScreen = true;
+                DemPanelSet.CentralPanel.AddSingleImage(newImage);
+                DemPanelSet.CentralPanel.FullScreen = true;
                 Log = "Добро пожаловать в Dungeon Gallery!";
 
             }
@@ -122,49 +154,119 @@ namespace DnDGallery.ViewModels
                 FileTypeFilter = [FilePickerFileTypes.ImageAll]
             });
 
-            if (files.Count >= 1)
+            int error = 0;
+            int i = 0;
+            foreach (var file in files)
             {
-                foreach (var file in files)
+                try
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
-                    ImageList.Insert(0, newImage);
+                    //CroppedBitmap smallImage = new CroppedBitmap(newImage, new PixelRect(0, 0, 100, 100));
+                    ImageList.Insert(i, newImage);
+                    i++;
                 }
+                catch (Exception ex) { error++; }
             }
-            Log = $"Добавлено {files.Count} изображений";
+            Log = $"Добавлено {i} изображений.";
+            if (error != 0) Log += $" {error} файлов не получилось открыть.";
+        }
+        public async void DragImages(IEnumerable<string> items)
+        {
+            int error = 0;
+            int i = 0;
+            foreach (var item in items)
+            {
+                try
+                {
+                    Bitmap newImage = new Bitmap(item);
+                    ImageList.Insert(i, newImage);
+                    i++;
+                }
+                catch (Exception ex) { error++; }
+            }
+            Log = $"Вставлено {i} изображений.";
+            if (error != 0) Log += $" {error} файлов не получилось открыть.";
         }
         public async Task CopyFromWeb()
         {
-            using var httpClient = new HttpClient();
-            try
+            if (WebUrl != "")
             {
-                var response = await httpClient.GetAsync(WebUrl);
-                response.EnsureSuccessStatusCode();
-                var data = await response.Content.ReadAsByteArrayAsync();
-                Bitmap newImage = new Bitmap(new MemoryStream(data));
-                ImageList.Insert(0, newImage);
-                Log = "Загружено изображение из сети";
-            }
-            catch (HttpRequestException ex)
-            {
-                Log = $"При попытке загрузить изображение произошла ошибка: {ex.Message}";
-            }
+                using var httpClient = new HttpClient();
+                try
+                {
+                    var response = await httpClient.GetAsync(WebUrl);
+                    response.EnsureSuccessStatusCode();
+                    var data = await response.Content.ReadAsByteArrayAsync();
+                    Bitmap newImage = new Bitmap(new MemoryStream(data));
+                    ImageList.Insert(0, newImage);
+                    Log = "Загружено изображение из сети.";
+                }
+                catch (HttpRequestException ex)
+                {
+                    Log = $"При подключении произошла ошибка: {ex.Message}";
+                }
+                catch (Exception ex)
+                {
+                    Log = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.";
+                }
 
-            WebToggleChecked = false;
-            WebUrl = String.Empty;
+                WebToggleChecked = false;
+                WebUrl = String.Empty;
+            }
         }
+        
         public void DeleteImage()
         {
             if (SelectedImage != null)
             {
                 ImageList.Remove(SelectedImage);
-                Log = "Изображение удалено";
+                //Log = "Изображение удалено.";
             }
         }
         public void DeleteAllImages()
         {
             ImageList.Clear();
-            Log = "Библиотека изображений очищена";
+            //Log = "Библиотека изображений очищена.";
             
+        }
+
+
+        public void AddScene()
+        {
+            _scenesCount++;
+            string name = $"Сцена {_scenesCount}";
+            Scenes.Add(new PanelSet(name, ImageAddedEvent));
+        }
+
+        public void DeleteScene()
+        {
+            Scenes.Remove(SelectedPanelSet);
+        }
+
+        public void StartRenameScene()
+        {
+            NewName = SelectedPanelSet.Name;
+        }
+        public void RenameScene()
+        {
+            SelectedPanelSet.Name = NewName;
+            RenameToggleChecked = false;
+        }
+
+        public void PlayScene()
+        {
+            foreach (var scene in Scenes)
+            {
+                scene.IsActive = false;
+            }
+            SelectedPanelSet.IsActive = true;
+            DemPanelSet = SelectedPanelSet;
+            _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet);
+        }
+
+        public void ClearScene()
+        {
+            SelectedPanelSet.ClearSet();
         }
 
         public void DemonstrationWindowFullScreen(bool state)
@@ -173,7 +275,7 @@ namespace DnDGallery.ViewModels
             {
                 _demonstrationWindow = new DemonstrationView
                 {
-                    DataContext = new DemonstrationViewModel(PanelSet)
+                    DataContext = new DemonstrationViewModel(DemPanelSet)
                 };
                 _demonstrationWindow.Show();
             }
@@ -181,6 +283,7 @@ namespace DnDGallery.ViewModels
             if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
             else _demonstrationWindow.WindowState = WindowState.Normal;
         }
+
 
         public void ImageAddedEvent(object sender, EventArgs e)
         {

@@ -14,14 +14,27 @@ namespace DnDGallery.Models
     
     public class PanelSet : ObservableObject
     {   
+        private string _name;
+        private bool _isActive;
         private PanelItem _centralPanel;
         private PanelItem _tlPanel;
         private PanelItem _trPanel;
         private PanelItem _blPanel;
         private PanelItem _brPanel;
         private bool _fullStreenMode;
-
         private PanelItem _fsPanel;
+
+
+        public string Name
+        {
+            get { return _name; }
+            set { SetProperty(ref _name, value); }
+        }
+        public bool IsActive
+        {
+            get { return _isActive; }
+            set { SetProperty(ref _isActive, value); }
+        }
         public PanelItem CentralPanel 
         { 
             get { return _centralPanel; }
@@ -58,8 +71,10 @@ namespace DnDGallery.Models
             set { SetProperty(ref _fsPanel, value); }
         }
 
-        public PanelSet() 
-        { 
+        public PanelSet(string name, EventHandler imageAddedEvent) 
+        {
+            Name = name;
+            IsActive = false;
             CentralPanel = new PanelItem();
             TLPanel = new PanelItem();
             TRPanel = new PanelItem();
@@ -74,6 +89,21 @@ namespace DnDGallery.Models
             TRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             BLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             BRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+
+            CentralPanel.ImageAddedEvent += imageAddedEvent;
+            TLPanel.ImageAddedEvent += imageAddedEvent;
+            TRPanel.ImageAddedEvent += imageAddedEvent;
+            BLPanel.ImageAddedEvent += imageAddedEvent;
+            BRPanel.ImageAddedEvent += imageAddedEvent;
+        }
+
+        public void ClearSet()
+        {
+            CentralPanel.Image = null;
+            TLPanel.Image = null;
+            TRPanel.Image = null;
+            BLPanel.Image = null;
+            BRPanel.Image = null;
         }
 
         public void ChangeFullScreenStateEvent(object sender, EventArgs e)
@@ -102,5 +132,7 @@ namespace DnDGallery.Models
             BLPanel.SetOpacity(FullScreenMode);
             BRPanel.SetOpacity(FullScreenMode);
         }
+
+
     }
 }
