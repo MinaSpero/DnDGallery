@@ -240,7 +240,8 @@ namespace DnDGallery.ViewModels
 
         public void DeleteScene()
         {
-            Scenes.Remove(SelectedPanelSet);
+            if (Scenes.Count > 1)
+                Scenes.Remove(SelectedPanelSet);
         }
 
         public void StartRenameScene()
