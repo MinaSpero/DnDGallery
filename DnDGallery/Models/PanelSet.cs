@@ -5,6 +5,7 @@ using DnDGallery.ViewModels;
 using DnDGallery.Views;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,7 +25,6 @@ namespace DnDGallery.Models
         private bool _fullStreenMode;
         private PanelItem _fsPanel;
 
-
         public string Name
         {
             get { return _name; }
@@ -35,7 +35,7 @@ namespace DnDGallery.Models
             get { return _isActive; }
             set { SetProperty(ref _isActive, value); }
         }
-        public PanelItem CentralPanel 
+        public PanelItem CCPanel 
         { 
             get { return _centralPanel; }
             set { SetProperty(ref _centralPanel, value); } 
@@ -75,7 +75,7 @@ namespace DnDGallery.Models
         {
             Name = name;
             IsActive = false;
-            CentralPanel = new PanelItem();
+            CCPanel = new PanelItem();
             TLPanel = new PanelItem();
             TRPanel = new PanelItem();
             BLPanel = new PanelItem();
@@ -84,13 +84,13 @@ namespace DnDGallery.Models
             FSPanel = new PanelItem();
             FullScreenMode = false;
 
-            CentralPanel.FullScreenEvent += ChangeFullScreenStateEvent;
+            CCPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             TLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             TRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             BLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
             BRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
 
-            CentralPanel.ImageAddedEvent += imageAddedEvent;
+            CCPanel.ImageAddedEvent += imageAddedEvent;
             TLPanel.ImageAddedEvent += imageAddedEvent;
             TRPanel.ImageAddedEvent += imageAddedEvent;
             BLPanel.ImageAddedEvent += imageAddedEvent;
@@ -99,11 +99,12 @@ namespace DnDGallery.Models
 
         public void ClearSet()
         {
-            CentralPanel.Image = null;
-            TLPanel.Image = null;
-            TRPanel.Image = null;
-            BLPanel.Image = null;
-            BRPanel.Image = null;
+
+            CCPanel.DeleteImage();
+            TLPanel.DeleteImage();
+            TRPanel.DeleteImage();
+            BLPanel.DeleteImage();
+            BRPanel.DeleteImage();
         }
 
         public void ChangeFullScreenStateEvent(object sender, EventArgs e)
@@ -111,7 +112,7 @@ namespace DnDGallery.Models
             if (((PanelItem)sender).FullScreen)
             {
                 FSPanel = (PanelItem)sender;
-                if ((PanelItem)sender != CentralPanel) CentralPanel.FullScreen = false;
+                if ((PanelItem)sender != CCPanel) CCPanel.FullScreen = false;
                 if ((PanelItem)sender != TLPanel) TLPanel.FullScreen = false;
                 if ((PanelItem)sender != TRPanel) TRPanel.FullScreen = false;
                 if ((PanelItem)sender != BLPanel) BLPanel.FullScreen = false;
@@ -123,10 +124,21 @@ namespace DnDGallery.Models
                 if ((PanelItem)sender == FSPanel) FullScreenMode = false;
             }
         }
+        public bool IsImageUses(Bitmap image)
+        {
+            bool result = false;
+            result = result || (CCPanel.Image == image);
+            result = result || (TLPanel.Image == image);
+            result = result || (TRPanel.Image == image);
+            result = result || (BLPanel.Image == image);
+            result = result || (BRPanel.Image == image);
+
+            return result;
+        }
 
         public void SetAllOpacity()
         {
-            CentralPanel.SetOpacity(FullScreenMode);
+            CCPanel.SetOpacity(FullScreenMode);
             TLPanel.SetOpacity(FullScreenMode);
             TRPanel.SetOpacity(FullScreenMode);
             BLPanel.SetOpacity(FullScreenMode);

@@ -64,6 +64,7 @@ namespace DnDGallery.Models
             Opacity = 0.6;
         }
 
+
         public void SetOpacity(bool fullScreenMode)
         {
             if (fullScreenMode)

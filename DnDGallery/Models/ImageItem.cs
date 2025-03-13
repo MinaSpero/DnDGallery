@@ -13,8 +13,8 @@ namespace DungeonGallery.Models
     public class ImageItem : ObservableObject, IDisposable
     {
 
-        private Bitmap _image;
-        public Bitmap Image
+        private Bitmap? _image;
+        public Bitmap? Image
         {
             get { return _image; }
             set { SetProperty(ref _image, value); }
@@ -26,6 +26,8 @@ namespace DungeonGallery.Models
             get { return _imagePreview; }
             set { SetProperty(ref _imagePreview, value); }
         }
+
+        
 
         public ImageItem(Bitmap image)
         {
@@ -43,13 +45,14 @@ namespace DungeonGallery.Models
             Dispose(true);
             GC.SuppressFinalize(this);
         }
-        // Protected implementation of Dispose pattern.
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)
             {
-                Image.Dispose();
+                Image?.Dispose();
+                Image = null;
                 ImagePreview.Dispose();
+
             }
         }
 

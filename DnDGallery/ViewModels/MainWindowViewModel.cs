@@ -16,8 +16,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.Windows.Input;
-using static System.Net.WebRequestMethods;
 
 namespace DnDGallery.ViewModels
 {
@@ -132,8 +130,8 @@ namespace DnDGallery.ViewModels
                 Bitmap newImage = new Bitmap("DG demo.png");
                 //ImageList.Insert(0, newImage);
 
-                DemPanelSet.CentralPanel.AddSingleImage(newImage);
-                DemPanelSet.CentralPanel.FullScreen = true;
+                DemPanelSet.CCPanel.AddSingleImage(newImage);
+                DemPanelSet.CCPanel.FullScreen = true;
                 Log = "Добро пожаловать в Dungeon Gallery!";
 
             }
@@ -163,7 +161,6 @@ namespace DnDGallery.ViewModels
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
                     ImageItem newImageItem = new ImageItem(newImage);
-                    //CroppedBitmap smallImage = new CroppedBitmap(newImage, new PixelRect(0, 0, 100, 100));
                     ImageList.Insert(i, newImageItem);
                     i++;
                 }
@@ -223,19 +220,47 @@ namespace DnDGallery.ViewModels
         {
             if (SelectedImage != null)
             {
-                SelectedImage.Dispose();
-                ImageList.Remove(SelectedImage);
-                //Log = "Изображение удалено.";
+                bool imageUses = false;
+                foreach (var scene in Scenes)
+                {
+                    imageUses = imageUses || scene.IsImageUses(SelectedImage.Image);
+                }
+                if (!imageUses)
+                {
+                    SelectedImage.Dispose();
+                    ImageList.Remove(SelectedImage);
+                    Log = "Изображение удалено.";
+                }
+                else Log = "Изображение не может быть удалено, потому что используется в сцене.";
+
+
             }
         }
         public void DeleteAllImages()
         {
+            int imageUsesCount = 0;
+            List<ImageItem> imagesToDelete = new List<ImageItem>();
             foreach (var image in ImageList)
             {
-                image.Dispose();
+                bool imageUses = false;
+                foreach (var scene in Scenes)
+                {
+                    imageUses = imageUses || scene.IsImageUses(image.Image);
+                }
+                if (!imageUses)
+                {
+                    imagesToDelete.Add(image);
+                }
+                else imageUsesCount++;
             }
-            ImageList.Clear();
-            //Log = "Библиотека изображений очищена.";
+
+            foreach (var image in imagesToDelete)
+            {
+                image.Dispose();
+                ImageList.Remove(image);
+            }
+            Log = "Библиотека изображений очищена.";
+            if (imageUsesCount > 0) Log += $" {imageUsesCount} изображений не могут быть удалены, потому что используются в сцене.";
             
         }
 
