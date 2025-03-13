@@ -1,6 +1,7 @@
 ﻿using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DungeonGallery.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -74,6 +75,11 @@ namespace DnDGallery.Models
         }
 
         [RelayCommand]
+        public void AddSingleImage(ImageItem imageItem)
+        {
+            Image = imageItem.Image;
+            OnImageAdded(EventArgs.Empty);
+        }
         public void AddSingleImage(Bitmap image)
         {
             Image = image;

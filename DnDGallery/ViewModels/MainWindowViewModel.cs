@@ -8,6 +8,7 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DnDGallery.Models;
 using DnDGallery.Views;
+using DungeonGallery.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -82,15 +83,15 @@ namespace DnDGallery.ViewModels
         }
 
 
-        private ObservableCollection<Bitmap> _imageList;
-        public ObservableCollection<Bitmap> ImageList
+        private ObservableCollection<ImageItem> _imageList;
+        public ObservableCollection<ImageItem> ImageList
         {
             get { return _imageList; }
             set { SetProperty(ref _imageList, value); }
         }
 
-        private Bitmap _selectedImage;
-        public Bitmap? SelectedImage
+        private ImageItem _selectedImage;
+        public ImageItem? SelectedImage
         {
             get { return _selectedImage; }
             set { SetProperty(ref _selectedImage, value); }
@@ -100,7 +101,7 @@ namespace DnDGallery.ViewModels
 
         public MainWindowViewModel()
         {
-            ImageList = new ObservableCollection<Bitmap>();
+            ImageList = new ObservableCollection<ImageItem>();
             SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedEvent);
             SelectedPanelSet.IsActive = true;
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
@@ -161,8 +162,9 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
+                    ImageItem newImageItem = new ImageItem(newImage);
                     //CroppedBitmap smallImage = new CroppedBitmap(newImage, new PixelRect(0, 0, 100, 100));
-                    ImageList.Insert(i, newImage);
+                    ImageList.Insert(i, newImageItem);
                     i++;
                 }
                 catch (Exception ex) { error++; }
@@ -170,7 +172,7 @@ namespace DnDGallery.ViewModels
             Log = $"Добавлено {i} изображений.";
             if (error != 0) Log += $" {error} файлов не получилось открыть.";
         }
-        public async void DragImages(IEnumerable<string> items)
+        public void DragImages(IEnumerable<string> items)
         {
             int error = 0;
             int i = 0;
@@ -179,7 +181,8 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(item);
-                    ImageList.Insert(i, newImage);
+                    ImageItem newImageItem = new ImageItem(newImage);
+                    ImageList.Insert(i, newImageItem);
                     i++;
                 }
                 catch (Exception ex) { error++; }
@@ -198,7 +201,8 @@ namespace DnDGallery.ViewModels
                     response.EnsureSuccessStatusCode();
                     var data = await response.Content.ReadAsByteArrayAsync();
                     Bitmap newImage = new Bitmap(new MemoryStream(data));
-                    ImageList.Insert(0, newImage);
+                    ImageItem newImageItem = new ImageItem(newImage);
+                    ImageList.Insert(0, newImageItem);
                     Log = "Загружено изображение из сети.";
                 }
                 catch (HttpRequestException ex)
@@ -219,12 +223,17 @@ namespace DnDGallery.ViewModels
         {
             if (SelectedImage != null)
             {
+                SelectedImage.Dispose();
                 ImageList.Remove(SelectedImage);
                 //Log = "Изображение удалено.";
             }
         }
         public void DeleteAllImages()
         {
+            foreach (var image in ImageList)
+            {
+                image.Dispose();
+            }
             ImageList.Clear();
             //Log = "Библиотека изображений очищена.";
             
