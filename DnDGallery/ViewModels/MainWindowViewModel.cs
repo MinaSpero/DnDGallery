@@ -148,7 +148,7 @@ namespace DnDGallery.ViewModels
 
             var files = await _mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Добавить изображения",
+                Title = "Открыть изображения",
                 AllowMultiple = true,
                 FileTypeFilter = [FilePickerFileTypes.ImageAll]
             });
@@ -166,8 +166,8 @@ namespace DnDGallery.ViewModels
                 }
                 catch (Exception ex) { error++; }
             }
-            Log = $"Добавлено {i} изображений.";
-            if (error != 0) Log += $" {error} файлов не получилось открыть.";
+            Log = $"Добавлено изображений: {i}.";
+            if (error != 0) Log += $"Не удалось открыть файлов: {error}.";
         }
         public void DragImages(IEnumerable<string> items)
         {
@@ -184,8 +184,8 @@ namespace DnDGallery.ViewModels
                 }
                 catch (Exception ex) { error++; }
             }
-            Log = $"Вставлено {i} изображений.";
-            if (error != 0) Log += $" {error} файлов не получилось открыть.";
+            Log = $"Вставлено изображений: {i}.";
+            if (error != 0) Log += $"Не удалось открыть файлов: {error}.";
         }
         public async Task CopyFromWeb()
         {
