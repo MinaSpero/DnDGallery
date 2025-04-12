@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using DnDGallery.Models;
 using DnDGallery.Views;
 using DungeonGallery.Models;
+using MsBox.Avalonia.Enums;
+using MsBox.Avalonia;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -100,7 +102,7 @@ namespace DnDGallery.ViewModels
         public MainWindowViewModel()
         {
             ImageList = new ObservableCollection<ImageItem>();
-            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedEvent);
+            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel);
             SelectedPanelSet.IsActive = true;
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
             _scenesCount = 1;
@@ -160,9 +162,8 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
-                    ImageItem newImageItem = new ImageItem(newImage);
-                    ImageList.Insert(i, newImageItem);
-                    i++;
+                    bool res = NewImageItem(newImage, i, file.TryGetLocalPath());
+                    if (res) i++;
                 }
                 catch (Exception ex) { error++; }
             }
@@ -178,9 +179,8 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(item);
-                    ImageItem newImageItem = new ImageItem(newImage);
-                    ImageList.Insert(i, newImageItem);
-                    i++;
+                    bool res = NewImageItem(newImage, i, item);
+                    if (res) i++;
                 }
                 catch (Exception ex) { error++; }
             }
@@ -198,9 +198,9 @@ namespace DnDGallery.ViewModels
                     response.EnsureSuccessStatusCode();
                     var data = await response.Content.ReadAsByteArrayAsync();
                     Bitmap newImage = new Bitmap(new MemoryStream(data));
-                    ImageItem newImageItem = new ImageItem(newImage);
-                    ImageList.Insert(0, newImageItem);
-                    Log = "Загружено изображение из сети.";
+                    bool res = NewImageItem(newImage, 0, WebUrl);
+                    if (res) Log = "Загружено изображение из сети.";
+                    else Log = "Изображение уже было загружено.";
                 }
                 catch (HttpRequestException ex)
                 {
@@ -216,19 +216,20 @@ namespace DnDGallery.ViewModels
             }
         }
         
-        public void DeleteImage()
+        public void DeleteImage(object sender, EventArgs e)
         {
-            if (SelectedImage != null)
+            ImageItem item = (ImageItem)sender;
+            if (item != null)
             {
                 bool imageUses = false;
                 foreach (var scene in Scenes)
                 {
-                    imageUses = imageUses || scene.IsImageUses(SelectedImage.Image);
+                    imageUses = imageUses || scene.IsImageUses(item.Image);
                 }
                 if (!imageUses)
                 {
-                    SelectedImage.Dispose();
-                    ImageList.Remove(SelectedImage);
+                    item.Dispose();
+                    ImageList.Remove(item);
                     Log = "Изображение удалено.";
                 }
                 else Log = "Изображение не может быть удалено, потому что используется в сцене.";
@@ -236,31 +237,39 @@ namespace DnDGallery.ViewModels
 
             }
         }
-        public void DeleteAllImages()
+        public async Task DeleteAllImages()
         {
-            int imageUsesCount = 0;
-            List<ImageItem> imagesToDelete = new List<ImageItem>();
-            foreach (var image in ImageList)
+            var box = MessageBoxManager.GetMessageBoxStandard(
+                "Удаление всех изображений из галереи", 
+                "Вы уверены, что хотите удалить все изображения из галереи?",
+                ButtonEnum.YesNo);
+            var result = await box.ShowAsync();
+            if (result == ButtonResult.Yes)
             {
-                bool imageUses = false;
-                foreach (var scene in Scenes)
+                int imageUsesCount = 0;
+                List<ImageItem> imagesToDelete = new List<ImageItem>();
+                foreach (var image in ImageList)
                 {
-                    imageUses = imageUses || scene.IsImageUses(image.Image);
+                    bool imageUses = false;
+                    foreach (var scene in Scenes)
+                    {
+                        imageUses = imageUses || scene.IsImageUses(image.Image);
+                    }
+                    if (!imageUses)
+                    {
+                        imagesToDelete.Add(image);
+                    }
+                    else imageUsesCount++;
                 }
-                if (!imageUses)
-                {
-                    imagesToDelete.Add(image);
-                }
-                else imageUsesCount++;
-            }
 
-            foreach (var image in imagesToDelete)
-            {
-                image.Dispose();
-                ImageList.Remove(image);
+                foreach (var image in imagesToDelete)
+                {
+                    image.Dispose();
+                    ImageList.Remove(image);
+                }
+                Log = "Библиотека изображений очищена.";
+                    if (imageUsesCount > 0) Log += $" {imageUsesCount} изображений не могут быть удалены, потому что используются в сцене.";
             }
-            Log = "Библиотека изображений очищена.";
-            if (imageUsesCount > 0) Log += $" {imageUsesCount} изображений не могут быть удалены, потому что используются в сцене.";
             
         }
 
@@ -269,7 +278,7 @@ namespace DnDGallery.ViewModels
         {
             _scenesCount++;
             string name = $"Сцена {_scenesCount}";
-            Scenes.Add(new PanelSet(name, ImageAddedEvent));
+            Scenes.Add(new PanelSet(name, ImageAddedToPanel));
         }
 
         public void DeleteScene()
@@ -320,9 +329,27 @@ namespace DnDGallery.ViewModels
         }
 
 
-        public void ImageAddedEvent(object sender, EventArgs e)
+        public void ImageAddedToPanel(object sender, EventArgs e)
         {
             SelectedImage = null;
+        }
+
+        public bool NewImageItem(Bitmap bitmap, int index, string path)
+        {
+            foreach (var imageItem in ImageList)
+            {
+                if (imageItem.Path == path)
+                {
+                    SelectedImage = imageItem;
+                    return false;
+                }
+            }
+
+            ImageItem newImageItem = new ImageItem(bitmap);
+            newImageItem.Path = path;
+            newImageItem.DeleteImageEvent += DeleteImage;
+            ImageList.Insert(index, newImageItem);
+            return true;
         }
     }
 }

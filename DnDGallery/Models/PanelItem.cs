@@ -35,8 +35,8 @@ namespace DnDGallery.Models
             get { return _fullStreen; }
             set 
             { 
-                SetProperty(ref _fullStreen, value); 
-                OnFullScreen(EventArgs.Empty);
+                SetProperty(ref _fullStreen, value);
+                FullScreenEvent?.Invoke(this, EventArgs.Empty);
             }
         }
         public double Opacity
@@ -48,14 +48,6 @@ namespace DnDGallery.Models
         public event EventHandler ImageAddedEvent;
         public event EventHandler FullScreenEvent;
 
-        protected virtual void OnImageAdded(EventArgs e)
-        {
-            ImageAddedEvent?.Invoke(this, e);
-        }
-        protected virtual void OnFullScreen(EventArgs e)
-        {
-            FullScreenEvent?.Invoke(this, e);
-        }
 
         public PanelItem() 
         { 
@@ -79,12 +71,12 @@ namespace DnDGallery.Models
         public void AddSingleImage(ImageItem imageItem)
         {
             Image = imageItem.Image;
-            OnImageAdded(EventArgs.Empty);
+            ImageAddedEvent?.Invoke(this, EventArgs.Empty);
         }
         public void AddSingleImage(Bitmap image)
         {
             Image = image;
-            OnImageAdded(EventArgs.Empty);
+            ImageAddedEvent?.Invoke(this, EventArgs.Empty);
         }
 
         [RelayCommand]

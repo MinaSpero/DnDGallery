@@ -1,12 +1,14 @@
 ﻿using Avalonia;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace DungeonGallery.Models
 {
@@ -20,6 +22,7 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _image, value); }
         }
         
+
         private Bitmap _imagePreview;
         public Bitmap ImagePreview
         {
@@ -27,6 +30,15 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _imagePreview, value); }
         }
 
+        private string _path;
+        public string Path
+        {
+            get { return _path; }
+            set { SetProperty(ref _path, value); }
+        }
+
+
+        public event EventHandler DeleteImageEvent;
         
 
         public ImageItem(Bitmap image)
@@ -45,6 +57,12 @@ namespace DungeonGallery.Models
             Dispose(true);
             GC.SuppressFinalize(this);
         }
+
+        public void DeleteImage()
+        {
+            DeleteImageEvent?.Invoke(this, EventArgs.Empty);
+        }
+
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)
@@ -55,6 +73,8 @@ namespace DungeonGallery.Models
 
             }
         }
+
+
 
 
     }
