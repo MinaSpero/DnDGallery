@@ -1,15 +1,6 @@
-﻿using Avalonia.Controls;
-using DnDGallery.Models;
+﻿using DnDGallery.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Text.Json;
-using System.IO;
-using MsBox.Avalonia.Enums;
-using MsBox.Avalonia.Models;
-using MsBox.Avalonia;
 
 namespace DungeonGallery.Models
 {
@@ -20,7 +11,7 @@ namespace DungeonGallery.Models
     }
 
 
-    public static class SaveEngine
+    public static class SaveHelper
     {
         public static SaveItem CreateSaveData(PanelSet panelSet)
         {
@@ -28,26 +19,22 @@ namespace DungeonGallery.Models
             saveItem.Name = panelSet.Name;
 
             saveItem.PanelPaths = new List<string>();
-            for (int i = 0; i < 5; i++)
+            foreach (var panel in panelSet.Panels)
             {
-               saveItem.PanelPaths.Add(panelSet.Panels[i].Path);
+               saveItem.PanelPaths.Add(panel.Path);
             }
 
             return saveItem;
         }
 
-        public static void LoadScene(string path)
-        {
-
-        }
 
         public static bool SomePathAreUri(SaveItem saveItem)
         {
             bool result = false;
 
-            for (int i = 0; i < 5; i++)
+            foreach (var panel in saveItem.PanelPaths)
             {
-                result = result || PathIsUri(saveItem.PanelPaths[i]);
+                result = result || PathIsUri(panel);
             }
 
             return result;

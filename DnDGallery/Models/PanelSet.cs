@@ -85,9 +85,9 @@ namespace DnDGallery.Models
             if (((PanelItem)sender).FullScreen)
             {
                 FSPanel = (PanelItem)sender;
-                for (int i = 0; i < 5; i++)
+                foreach (var panel in Panels)
                 {
-                    if ((PanelItem)sender != Panels[i]) Panels[i].FullScreen = false;
+                    if ((PanelItem)sender != panel) panel.FullScreen = false;
                 }
                 FullScreenMode = true;
             }                 
@@ -99,9 +99,9 @@ namespace DnDGallery.Models
 
         public void ClearSet()
         {
-            for (int i = 0; i < 5; i++)
+            foreach (var panel in Panels)
             {
-                Panels[i].DeleteImage();
+                panel.DeleteImage();
             }
         }
 
@@ -113,9 +113,9 @@ namespace DnDGallery.Models
         public bool IsImageUses(Bitmap image)
         {
             bool result = false;
-            for (int i = 0; i < 5; i++)
+            foreach (var panel in Panels)
             {
-                result = result || (Panels[i].Image == image);
+                result = result || (panel.Image == image);
             }
 
             return result;
@@ -156,8 +156,9 @@ namespace DnDGallery.Models
 
             if (file is not null)
             {
-                SaveItem saveItem = SaveEngine.CreateSaveData(this);
-                if (SaveEngine.SomePathAreUri(saveItem))
+                SaveItem saveItem = SaveHelper.CreateSaveData(this);
+                // Если обнаружены сетевые изображения
+                if (SaveHelper.SomePathAreUri(saveItem))
                 {
                     var question = MessageBoxManager.GetMessageBoxCustom(
                         new MsBox.Avalonia.Dto.MessageBoxCustomParams
@@ -192,7 +193,7 @@ namespace DnDGallery.Models
 
                             for (int i = 0; i < 5; i++)
                             {
-                                if (SaveEngine.PathIsUri(Panels[i].Path))
+                                if (SaveHelper.PathIsUri(Panels[i].Path))
                                 {
                                     imagesToSave++;
                                     string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");

@@ -22,6 +22,8 @@ using Avalonia.Controls.Shapes;
 using System.Linq;
 using System.Text.Json;
 using MsBox.Avalonia.Models;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using Path = System.IO.Path;
 
 namespace DnDGallery.ViewModels
 {
@@ -205,7 +207,7 @@ namespace DnDGallery.ViewModels
                 }
 
                 WebToggleChecked = false;
-                WebUrl = String.Empty;
+                WebUrl = System.String.Empty;
             }
         }
         
@@ -322,8 +324,113 @@ namespace DnDGallery.ViewModels
             DemPanelSet = SelectedPanelSet;
             _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet);
         }
-        public void OpenScene()
+        public async Task OpenScene()
         {
+
+            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
+
+            FilePickerFileType type = new FilePickerFileType("json")
+            {
+                Patterns = new[] { "*.json" },
+            };
+            var files = await _mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Открыть сцену",
+                AllowMultiple = true,
+                FileTypeFilter = [type]
+            });
+
+            int imgOpened = 0;
+            int imgOpenError = 0;
+            int imgLoaded = 0;
+            int imgLoadError = 0;
+            int sceneOpened = 0;
+
+            foreach (var file in files)
+            {
+                try
+                {
+                    SaveItem? saveItem;
+                    using (FileStream fs = new FileStream(file.TryGetLocalPath(), FileMode.OpenOrCreate))
+                    {
+                        saveItem = await JsonSerializer.DeserializeAsync<SaveItem>(fs);
+                    }
+
+                    if (saveItem != null && saveItem.Name != null && saveItem.PanelPaths != null)
+                    {
+                        PanelSet newScene = new PanelSet(saveItem.Name, ImageAddedToPanel);
+                        newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
+                        Scenes.Add(newScene);
+
+                        for (int i = 0; i < 5; i++)
+                        {
+                            if (saveItem.PanelPaths[i] == "") continue;
+                            bool imageIsNew = false;
+                            if (SaveHelper.PathIsUri(saveItem.PanelPaths[i]))
+                            {
+                                using var httpClient = new HttpClient();
+                                try
+                                {
+                                    var response = await httpClient.GetAsync(saveItem.PanelPaths[i]);
+                                    response.EnsureSuccessStatusCode();
+                                    var data = await response.Content.ReadAsByteArrayAsync();
+                                    Bitmap newImage = new Bitmap(new MemoryStream(data));
+                                    imageIsNew = newImageItem(newImage, 0, saveItem.PanelPaths[i]);
+                                    imgLoaded++;
+                                }
+                                catch (Exception ex) { imgLoadError++; continue; }
+                            }
+                            else
+                            {
+                                string path = saveItem.PanelPaths[i];
+                                if (!File.Exists(path))
+                                {
+                                    path = Path.Combine(Path.GetDirectoryName(file.TryGetLocalPath()), Path.GetFileName(saveItem.PanelPaths[i]));
+                                    if (!File.Exists(path))
+                                    {
+                                        imgOpenError++;
+                                        continue;
+                                    }
+                                }
+                                try
+                                {
+                                    Bitmap newImage = new Bitmap(path);
+                                    imageIsNew = imageIsNew = newImageItem(newImage, 0, path);
+                                    imgOpened++;
+                                }
+                                catch (Exception ex) { imgOpenError++; continue; }
+                            }
+                            if (imageIsNew) { newScene.Panels[i].AddSingleImage(ImageList[0]); }
+                            else { newScene.Panels[i].AddSingleImage(SelectedImage); }
+                        }
+                    }
+                    else continue;
+                }
+                catch (Exception ex) 
+                { 
+                    continue; 
+                }
+
+                sceneOpened++;
+            }
+
+            if (files.Count > 0)
+            {
+                string loadError = "";
+                if (imgLoadError > 0)
+                    loadError = $"\n\n{imgLoadError} изображений из сети не удалось загрузить.";
+
+                string openError = "";
+                if (imgOpenError > 0)
+                    loadError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\nЧтобы восстановить сцену, попробуйте разместить перемещенные изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть снова.";
+
+                var success = MessageBoxManager.GetMessageBoxStandard(
+                        "Открытие сцен завершено",
+                        $"{sceneOpened} сцен было открыто.\n{imgOpened} изображений было открыто.\n{imgLoaded} изображений было загружено из сети." + loadError + openError,
+                        ButtonEnum.Ok,
+                        Icon.Success);
+                await success.ShowAsync();
+            }
 
         }
 
