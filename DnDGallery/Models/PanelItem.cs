@@ -13,18 +13,13 @@ namespace DnDGallery.Models
 {
     public partial class PanelItem : ObservableObject
     {
-        private string _name;
         private Bitmap? _image;
         private bool _fullStreen;
-        private double _opacity;
+        private string _name;
+        private string _path;
 
 
 
-        public string Name 
-        {
-            get { return _name; }
-            set { SetProperty(ref _name, value); } 
-        }
         public Bitmap? Image
         {
             get { return _image; }
@@ -39,10 +34,15 @@ namespace DnDGallery.Models
                 FullScreenEvent?.Invoke(this, EventArgs.Empty);
             }
         }
-        public double Opacity
+        public string Name 
         {
-            get { return _opacity; }
-            set { SetProperty(ref _opacity, value); }
+            get { return _name; }
+            set { SetProperty(ref _name, value); } 
+        }
+        public string Path
+        {
+            get { return _path; }
+            set { SetProperty(ref _path, value); }
         }
 
         public event EventHandler ImageAddedEvent;
@@ -53,24 +53,14 @@ namespace DnDGallery.Models
         { 
             FullScreen = false;
             Name = "";
-            Opacity = 0.6;
-        }
-
-
-        public void SetOpacity(bool fullScreenMode)
-        {
-            if (fullScreenMode)
-            {
-                if (FullScreen) Opacity = 0.8;
-                else Opacity = 0.4;
-            }
-            else Opacity = 0.6;
+            Path = "";
         }
 
         [RelayCommand]
         public void AddSingleImage(ImageItem imageItem)
         {
             Image = imageItem.Image;
+            Path = imageItem.Path;
             ImageAddedEvent?.Invoke(this, EventArgs.Empty);
         }
         public void AddSingleImage(Bitmap image)
@@ -84,6 +74,7 @@ namespace DnDGallery.Models
         {
             Image = null;
             FullScreen = false;
+            Path = "";
         }
 
     }

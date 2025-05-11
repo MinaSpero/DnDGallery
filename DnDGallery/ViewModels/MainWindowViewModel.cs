@@ -18,6 +18,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Avalonia.Controls.Shapes;
+using System.Linq;
+using System.Text.Json;
+using MsBox.Avalonia.Models;
 
 namespace DnDGallery.ViewModels
 {
@@ -69,18 +73,6 @@ namespace DnDGallery.ViewModels
             get { return _selectedPanelSet; }
             set { SetProperty(ref _selectedPanelSet, value); }
         }
-        private bool _renameToggleChecked;
-        public bool RenameToggleChecked
-        {
-            get { return _renameToggleChecked; }
-            set { SetProperty(ref _renameToggleChecked, value); }
-        }
-        private string _newName;
-        public string NewName
-        {
-            get { return _newName; }
-            set { SetProperty(ref _newName, value); }
-        }
 
 
         private ObservableCollection<ImageItem> _imageList;
@@ -104,6 +96,7 @@ namespace DnDGallery.ViewModels
             ImageList = new ObservableCollection<ImageItem>();
             SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel);
             SelectedPanelSet.IsActive = true;
+            SelectedPanelSet.DeletePanelSetEvent += DeleteSceneContextMenu;
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
             _scenesCount = 1;
 
@@ -111,7 +104,6 @@ namespace DnDGallery.ViewModels
 
             WebToggleChecked = false;
             WebUrl = string.Empty;
-            RenameToggleChecked = false;
 
             _demonstrationWindow = new DemonstrationView
             {
@@ -162,7 +154,7 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(file.TryGetLocalPath());
-                    bool res = NewImageItem(newImage, i, file.TryGetLocalPath());
+                    bool res = newImageItem(newImage, i, file.TryGetLocalPath());
                     if (res) i++;
                 }
                 catch (Exception ex) { error++; }
@@ -179,7 +171,7 @@ namespace DnDGallery.ViewModels
                 try
                 {
                     Bitmap newImage = new Bitmap(item);
-                    bool res = NewImageItem(newImage, i, item);
+                    bool res = newImageItem(newImage, i, item);
                     if (res) i++;
                 }
                 catch (Exception ex) { error++; }
@@ -198,7 +190,7 @@ namespace DnDGallery.ViewModels
                     response.EnsureSuccessStatusCode();
                     var data = await response.Content.ReadAsByteArrayAsync();
                     Bitmap newImage = new Bitmap(new MemoryStream(data));
-                    bool res = NewImageItem(newImage, 0, WebUrl);
+                    bool res = newImageItem(newImage, 0, WebUrl);
                     if (res) Log = "Загружено изображение из сети.";
                     else Log = "Изображение уже было загружено.";
                 }
@@ -239,12 +231,22 @@ namespace DnDGallery.ViewModels
         }
         public async Task DeleteAllImages()
         {
-            var box = MessageBoxManager.GetMessageBoxStandard(
-                "Удаление всех изображений из галереи", 
-                "Вы уверены, что хотите удалить все изображения из галереи?",
-                ButtonEnum.YesNo);
+            var box = MessageBoxManager.GetMessageBoxCustom(
+                new MsBox.Avalonia.Dto.MessageBoxCustomParams
+                {
+                    ButtonDefinitions = new List<ButtonDefinition>
+                    {
+                        new ButtonDefinition { Name = "Да", },
+                        new ButtonDefinition { Name = "Нет", }
+                    },
+                    ContentTitle = "Удаление всех изображений из галереи",
+                    ContentMessage = "Вы уверены, что хотите удалить все изображения из галереи?",
+                    Icon = Icon.Question,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    SizeToContent = SizeToContent.WidthAndHeight,
+                });
             var result = await box.ShowAsync();
-            if (result == ButtonResult.Yes)
+            if (result == "Да")
             {
                 int imageUsesCount = 0;
                 List<ImageItem> imagesToDelete = new List<ImageItem>();
@@ -272,31 +274,45 @@ namespace DnDGallery.ViewModels
             }
             
         }
+        public void ImageToTheLeft()
+        {
+            int curImageIndex = ImageList.IndexOf(SelectedImage);
+            if (curImageIndex > 0)
+            {
+                ImageList.Move(curImageIndex, curImageIndex - 1);
+                SelectedImage = ImageList[curImageIndex - 1];
+            }
+            
+        }
+
+        public void ImageToTheRight()
+        {
+            int curImageIndex = ImageList.IndexOf(SelectedImage);
+            if (curImageIndex > -1 && curImageIndex < ImageList.Count - 1)
+            {
+                ImageList.Move(curImageIndex, curImageIndex + 1);
+                SelectedImage = ImageList[curImageIndex + 1];
+            }
+        }
 
 
         public void AddScene()
         {
             _scenesCount++;
             string name = $"Сцена {_scenesCount}";
-            Scenes.Add(new PanelSet(name, ImageAddedToPanel));
+            PanelSet newScene = new PanelSet(name, ImageAddedToPanel);
+            newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
+            Scenes.Add(newScene);
         }
-
         public void DeleteScene()
         {
             if (Scenes.Count > 1)
                 Scenes.Remove(SelectedPanelSet);
         }
-
-        public void StartRenameScene()
+        public void DeleteSceneContextMenu(object sender, EventArgs e)
         {
-            NewName = SelectedPanelSet.Name;
+            DeleteScene();
         }
-        public void RenameScene()
-        {
-            SelectedPanelSet.Name = NewName;
-            RenameToggleChecked = false;
-        }
-
         public void PlayScene()
         {
             foreach (var scene in Scenes)
@@ -307,10 +323,9 @@ namespace DnDGallery.ViewModels
             DemPanelSet = SelectedPanelSet;
             _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet);
         }
-
-        public void ClearScene()
+        public void OpenScene()
         {
-            SelectedPanelSet.ClearSet();
+
         }
 
         public void DemonstrationWindowFullScreen(bool state)
@@ -334,7 +349,7 @@ namespace DnDGallery.ViewModels
             SelectedImage = null;
         }
 
-        public bool NewImageItem(Bitmap bitmap, int index, string path)
+        private bool newImageItem(Bitmap bitmap, int index, string path)
         {
             foreach (var imageItem in ImageList)
             {
