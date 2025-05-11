@@ -199,11 +199,11 @@
     </Border>
     <Border BorderThickness="1" Margin="0 5" Background="#202020" BoxShadow="0 0 5 0 Black">
       <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
-        <ContentControl Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Content="{Binding SelectedPanelSet.CCPanel}"/>
-        <ContentControl Grid.Row="0" Grid.Column="0" Content="{Binding SelectedPanelSet.TLPanel}"/>
-        <ContentControl Grid.Row="0" Grid.Column="2" Content="{Binding SelectedPanelSet.TRPanel}"/>
-        <ContentControl Grid.Row="1" Grid.Column="0" Content="{Binding SelectedPanelSet.BLPanel}"/>
-        <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding SelectedPanelSet.BRPanel}"/>
+        <ContentControl Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Content="{Binding SelectedPanelSet.Panels[0]}"/>
+        <ContentControl Grid.Row="0" Grid.Column="0" Content="{Binding SelectedPanelSet.Panels[1]}"/>
+        <ContentControl Grid.Row="0" Grid.Column="2" Content="{Binding SelectedPanelSet.Panels[2]}"/>
+        <ContentControl Grid.Row="1" Grid.Column="0" Content="{Binding SelectedPanelSet.Panels[3]}"/>
+        <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding SelectedPanelSet.Panels[4]}"/>
       </Grid>
     </Border>
   </DockPanel>

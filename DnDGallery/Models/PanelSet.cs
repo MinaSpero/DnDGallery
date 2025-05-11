@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using MsBox.Avalonia.Models;
 using System.Drawing;
+using System.Collections.ObjectModel;
 
 namespace DnDGallery.Models
 {
@@ -22,11 +23,6 @@ namespace DnDGallery.Models
     {   
         private string _name;
         private bool _isActive;
-        private PanelItem _centralPanel;
-        private PanelItem _tlPanel;
-        private PanelItem _trPanel;
-        private PanelItem _blPanel;
-        private PanelItem _brPanel;
         private bool _fullStreenMode;
         private PanelItem _fsPanel;
         private string _newName;
@@ -42,31 +38,8 @@ namespace DnDGallery.Models
             get { return _isActive; }
             set { SetProperty(ref _isActive, value); }
         }
-        public PanelItem CCPanel 
-        { 
-            get { return _centralPanel; }
-            set { SetProperty(ref _centralPanel, value); } 
-        }
-        public PanelItem TLPanel
-        {
-            get { return _tlPanel; }
-            set { SetProperty(ref _tlPanel, value); }
-        }
-        public PanelItem TRPanel
-        {
-            get { return _trPanel; }
-            set { SetProperty(ref _trPanel, value); }
-        }
-        public PanelItem BLPanel
-        {
-            get { return _blPanel; }
-            set { SetProperty(ref _blPanel, value); }
-        }
-        public PanelItem BRPanel
-        {
-            get { return _brPanel; }
-            set { SetProperty(ref _brPanel, value); }
-        }
+        
+        public ObservableCollection<PanelItem> Panels { get; set; }
         public bool FullScreenMode
         {
             get { return _fullStreenMode; }
@@ -96,37 +69,26 @@ namespace DnDGallery.Models
             IsActive = false;
             RenameMode = false;
 
-            CCPanel = new PanelItem();
-            TLPanel = new PanelItem();
-            TRPanel = new PanelItem();
-            BLPanel = new PanelItem();
-            BRPanel = new PanelItem();
-
             FSPanel = new PanelItem();
             FullScreenMode = false;
 
-            CCPanel.FullScreenEvent += ChangeFullScreenStateEvent;
-            TLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
-            TRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
-            BLPanel.FullScreenEvent += ChangeFullScreenStateEvent;
-            BRPanel.FullScreenEvent += ChangeFullScreenStateEvent;
-
-            CCPanel.ImageAddedEvent += imageAddedEvent;
-            TLPanel.ImageAddedEvent += imageAddedEvent;
-            TRPanel.ImageAddedEvent += imageAddedEvent;
-            BLPanel.ImageAddedEvent += imageAddedEvent;
-            BRPanel.ImageAddedEvent += imageAddedEvent;
+            Panels = new ObservableCollection<PanelItem>();
+            for (int i = 0; i < 5; i++)
+            {
+                Panels.Add(new PanelItem());
+                Panels[i].FullScreenEvent += ChangeFullScreenStateEvent;
+                Panels[i].ImageAddedEvent += imageAddedEvent;
+            }
         }
         public void ChangeFullScreenStateEvent(object sender, EventArgs e)
         {
             if (((PanelItem)sender).FullScreen)
             {
                 FSPanel = (PanelItem)sender;
-                if ((PanelItem)sender != CCPanel) CCPanel.FullScreen = false;
-                if ((PanelItem)sender != TLPanel) TLPanel.FullScreen = false;
-                if ((PanelItem)sender != TRPanel) TRPanel.FullScreen = false;
-                if ((PanelItem)sender != BLPanel) BLPanel.FullScreen = false;
-                if ((PanelItem)sender != BRPanel) BRPanel.FullScreen = false;
+                for (int i = 0; i < 5; i++)
+                {
+                    if ((PanelItem)sender != Panels[i]) Panels[i].FullScreen = false;
+                }
                 FullScreenMode = true;
             }                 
             else
@@ -137,12 +99,10 @@ namespace DnDGallery.Models
 
         public void ClearSet()
         {
-
-            CCPanel.DeleteImage();
-            TLPanel.DeleteImage();
-            TRPanel.DeleteImage();
-            BLPanel.DeleteImage();
-            BRPanel.DeleteImage();
+            for (int i = 0; i < 5; i++)
+            {
+                Panels[i].DeleteImage();
+            }
         }
 
         public void DeleteSet()
@@ -153,11 +113,10 @@ namespace DnDGallery.Models
         public bool IsImageUses(Bitmap image)
         {
             bool result = false;
-            result = result || (CCPanel.Image == image);
-            result = result || (TLPanel.Image == image);
-            result = result || (TRPanel.Image == image);
-            result = result || (BLPanel.Image == image);
-            result = result || (BRPanel.Image == image);
+            for (int i = 0; i < 5; i++)
+            {
+                result = result || (Panels[i].Image == image);
+            }
 
             return result;
         }
@@ -229,45 +188,18 @@ namespace DnDGallery.Models
                         {
                             int imagesToSave = 0;
                             string fileDir = dir[0].TryGetLocalPath();
-                            if (SaveEngine.PathIsUri(CCPanel.Path))
+                            
+
+                            for (int i = 0; i < 5; i++)
                             {
-                                imagesToSave++;
-                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                CCPanel.Image.Save(filename);
-                                CCPanel.Path = filename;
-                                saveItem.CCPanelPath = filename;
-                            }
-                            if (SaveEngine.PathIsUri(TLPanel.Path))
-                            {
-                                imagesToSave++;
-                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                TLPanel.Image.Save(filename);
-                                TLPanel.Path = filename;
-                                saveItem.TLPanelPath = filename;
-                            }
-                            if (SaveEngine.PathIsUri(TRPanel.Path))
-                            {
-                                imagesToSave++;
-                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                TRPanel.Image.Save(filename);
-                                TRPanel.Path = filename;
-                                saveItem.TRPanelPath = filename;
-                            }
-                            if (SaveEngine.PathIsUri(BLPanel.Path))
-                            {
-                                imagesToSave++;
-                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                BLPanel.Image.Save(filename);
-                                BLPanel.Path = filename;
-                                saveItem.BLPanelPath = filename;
-                            }
-                            if (SaveEngine.PathIsUri(BRPanel.Path))
-                            {
-                                imagesToSave++;
-                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                BRPanel.Image.Save(filename);
-                                BRPanel.Path = filename;
-                                saveItem.BRPanelPath = filename;
+                                if (SaveEngine.PathIsUri(Panels[i].Path))
+                                {
+                                    imagesToSave++;
+                                    string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
+                                    Panels[i].Image.Save(filename);
+                                    Panels[i].Path = filename;
+                                    saveItem.PanelPaths[i] = filename;
+                                }
                             }
 
                             var successSaveToDir = MessageBoxManager.GetMessageBoxStandard(
@@ -280,10 +212,8 @@ namespace DnDGallery.Models
                 }
 
                 string saveContent = JsonSerializer.Serialize(saveItem);
-
                 await using var stream = await file.OpenWriteAsync();
                 using var streamWriter = new StreamWriter(stream);
-
                 await streamWriter.WriteLineAsync(saveContent);
 
                 var success = MessageBoxManager.GetMessageBoxStandard(

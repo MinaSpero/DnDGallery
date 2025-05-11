@@ -21,19 +21,19 @@
   <Border Background="Black">
     <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
       <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
-        <ContentControl Content="{Binding PanelSet.CCPanel}"/>
+        <ContentControl Content="{Binding PanelSet.Panels[0]}"/>
       </Border>
       <Border Grid.Row="0" Grid.Column="0" IsVisible="{Binding !PanelSet.FullScreenMode}">
-        <ContentControl Content="{Binding PanelSet.TLPanel}"/>
+        <ContentControl Content="{Binding PanelSet.Panels[1]}"/>
       </Border>
       <Border Grid.Row="0" Grid.Column="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
-        <ContentControl Content="{Binding PanelSet.TRPanel}"/>
+        <ContentControl Content="{Binding PanelSet.Panels[2]}"/>
       </Border>
       <Border Grid.Row="1" Grid.Column="0" IsVisible="{Binding !PanelSet.FullScreenMode}">
-        <ContentControl Content="{Binding PanelSet.BLPanel}"/>
+        <ContentControl Content="{Binding PanelSet.Panels[3]}"/>
       </Border>
       <Border Grid.Row="1" Grid.Column="2" IsVisible="{Binding !PanelSet.FullScreenMode}">
-        <ContentControl Content="{Binding PanelSet.BRPanel}"/>
+        <ContentControl Content="{Binding PanelSet.Panels[4]}"/>
       </Border>
       <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Grid.ColumnSpan="3" IsVisible="{Binding PanelSet.FullScreenMode}">
         <ContentControl Content="{Binding PanelSet.FSPanel}"/>

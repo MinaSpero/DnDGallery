@@ -16,11 +16,7 @@ namespace DungeonGallery.Models
     public class SaveItem
     {
         public string Name { get; set; }
-        public string CCPanelPath { get; set; }
-        public string TLPanelPath { get; set; }
-        public string TRPanelPath { get; set; }
-        public string BLPanelPath { get; set; }
-        public string BRPanelPath { get; set; }
+        public List<string> PanelPaths { get; set; }
     }
 
 
@@ -30,14 +26,12 @@ namespace DungeonGallery.Models
         {
             SaveItem saveItem = new SaveItem();
             saveItem.Name = panelSet.Name;
-            saveItem.CCPanelPath = panelSet.CCPanel.Path;
-            saveItem.TLPanelPath = panelSet.TLPanel.Path;
-            saveItem.TRPanelPath = panelSet.TRPanel.Path;
-            saveItem.BLPanelPath = panelSet.BLPanel.Path;
-            saveItem.BRPanelPath = panelSet.BRPanel.Path;
 
-            
-                
+            saveItem.PanelPaths = new List<string>();
+            for (int i = 0; i < 5; i++)
+            {
+               saveItem.PanelPaths.Add(panelSet.Panels[i].Path);
+            }
 
             return saveItem;
         }
@@ -49,13 +43,14 @@ namespace DungeonGallery.Models
 
         public static bool SomePathAreUri(SaveItem saveItem)
         {
-            return (
-                PathIsUri(saveItem.CCPanelPath) ||
-                PathIsUri(saveItem.TLPanelPath) ||
-                PathIsUri(saveItem.TRPanelPath) ||
-                PathIsUri(saveItem.BLPanelPath) ||
-                PathIsUri(saveItem.BRPanelPath)
-                );
+            bool result = false;
+
+            for (int i = 0; i < 5; i++)
+            {
+                result = result || PathIsUri(saveItem.PanelPaths[i]);
+            }
+
+            return result;
         }
 
         public static bool PathIsUri(string path)

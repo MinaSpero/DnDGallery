@@ -124,8 +124,9 @@ namespace DnDGallery.ViewModels
                 Bitmap newImage = new Bitmap("DG demo.png");
                 //ImageList.Insert(0, newImage);
 
-                DemPanelSet.CCPanel.AddSingleImage(newImage);
-                DemPanelSet.CCPanel.FullScreen = true;
+                DemPanelSet.Panels[0].AddSingleImage(newImage);
+                DemPanelSet.Panels[0].FullScreen = true;
+
                 Log = "Добро пожаловать в Dungeon Gallery!";
 
             }
@@ -225,8 +226,6 @@ namespace DnDGallery.ViewModels
                     Log = "Изображение удалено.";
                 }
                 else Log = "Изображение не может быть удалено, потому что используется в сцене.";
-
-
             }
         }
         public async Task DeleteAllImages()
