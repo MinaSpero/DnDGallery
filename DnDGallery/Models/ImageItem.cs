@@ -37,6 +37,13 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _path, value); }
         }
 
+        private bool _isUsed;
+        public bool IsUsed
+        {
+            get { return _isUsed; }
+            set { SetProperty(ref _isUsed, value); }
+        }
+
 
         public event EventHandler DeleteImageEvent;
         
@@ -51,6 +58,8 @@ namespace DungeonGallery.Models
             int h = (int)(Image.Size.Height / mod);
 
             ImagePreview = Image.CreateScaledBitmap(new PixelSize(w, h));
+
+            IsUsed = false;
         }
         public void Dispose()
         {

@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery v0.3.0"
+        Title="Dungeon Gallery v0.3.1"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
@@ -95,8 +95,9 @@
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid>
+                <Border BorderBrush="Goldenrod" BorderThickness="3" Margin="-10 -5" BoxShadow="0 0 5 2 GoldenRod" IsVisible="{Binding IsUsed}"/>
                 <Image Source="{Binding ImagePreview}" Width="100" Height="110"/>
-                <Button ToolTip.Tip="Удалить изображение" Command="{Binding DeleteImage}" VerticalAlignment="Top" HorizontalAlignment="Right" Width="20" Height="20" Margin="-5">
+                <Button ToolTip.Tip="Удалить изображение" Command="{Binding DeleteImage}" IsVisible="{Binding !IsUsed}" VerticalAlignment="Top" HorizontalAlignment="Right" Width="20" Height="20" Margin="-9 -3" Background="Transparent">
                   <PathIcon Height="15" Width="15" Foreground="Red" Data="{StaticResource dismiss_circle_regular}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Button>
               </Grid>

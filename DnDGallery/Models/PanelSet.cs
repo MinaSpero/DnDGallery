@@ -63,7 +63,7 @@ namespace DnDGallery.Models
 
         public event EventHandler DeletePanelSetEvent;
 
-        public PanelSet(string name, EventHandler imageAddedEvent) 
+        public PanelSet(string name, EventHandler imageAddedEvent, EventHandler imageDeletedEvent) 
         {
             Name = name;
             IsActive = false;
@@ -78,6 +78,7 @@ namespace DnDGallery.Models
                 Panels.Add(new PanelItem());
                 Panels[i].FullScreenEvent += ChangeFullScreenStateEvent;
                 Panels[i].ImageAddedEvent += imageAddedEvent;
+                Panels[i].ImageDeletedEvent += imageDeletedEvent;
             }
         }
         public void ChangeFullScreenStateEvent(object sender, EventArgs e)

@@ -47,6 +47,7 @@ namespace DnDGallery.Models
 
         public event EventHandler ImageAddedEvent;
         public event EventHandler FullScreenEvent;
+        public event EventHandler ImageDeletedEvent;
 
 
         public PanelItem() 
@@ -62,6 +63,7 @@ namespace DnDGallery.Models
             Image = imageItem.Image;
             Path = imageItem.Path;
             ImageAddedEvent?.Invoke(this, EventArgs.Empty);
+            imageItem.IsUsed = true;
         }
         public void AddSingleImage(Bitmap image)
         {
@@ -75,6 +77,7 @@ namespace DnDGallery.Models
             Image = null;
             FullScreen = false;
             Path = "";
+            ImageDeletedEvent?.Invoke(this, EventArgs.Empty);
         }
 
     }

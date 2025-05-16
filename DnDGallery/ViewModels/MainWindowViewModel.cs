@@ -96,7 +96,7 @@ namespace DnDGallery.ViewModels
         public MainWindowViewModel()
         {
             ImageList = new ObservableCollection<ImageItem>();
-            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel);
+            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel, ImageDeletedFromPanel);
             SelectedPanelSet.IsActive = true;
             SelectedPanelSet.DeletePanelSetEvent += DeleteSceneContextMenu;
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
@@ -301,7 +301,7 @@ namespace DnDGallery.ViewModels
         {
             _scenesCount++;
             string name = $"Сцена {_scenesCount}";
-            PanelSet newScene = new PanelSet(name, ImageAddedToPanel);
+            PanelSet newScene = new PanelSet(name, ImageAddedToPanel, ImageDeletedFromPanel);
             newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
             Scenes.Add(newScene);
         }
@@ -358,7 +358,7 @@ namespace DnDGallery.ViewModels
 
                     if (saveItem != null && saveItem.Name != null && saveItem.PanelPaths != null)
                     {
-                        PanelSet newScene = new PanelSet(saveItem.Name, ImageAddedToPanel);
+                        PanelSet newScene = new PanelSet(saveItem.Name, ImageAddedToPanel, ImageDeletedFromPanel);
                         newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
                         Scenes.Add(newScene);
 
@@ -453,6 +453,12 @@ namespace DnDGallery.ViewModels
         public void ImageAddedToPanel(object sender, EventArgs e)
         {
             SelectedImage = null;
+            checkAllUsedImages();
+        }
+
+        public void ImageDeletedFromPanel(object sender, EventArgs e)
+        {
+            checkAllUsedImages();
         }
 
         private bool newImageItem(Bitmap bitmap, int index, string path)
@@ -471,6 +477,19 @@ namespace DnDGallery.ViewModels
             newImageItem.DeleteImageEvent += DeleteImage;
             ImageList.Insert(index, newImageItem);
             return true;
+        }
+    
+        private void checkAllUsedImages()
+        {
+            foreach (var image in ImageList)
+            {
+                bool imageUses = false;
+                foreach (var scene in Scenes)
+                {
+                    imageUses = imageUses || scene.IsImageUses(image.Image);
+                }
+                image.IsUsed = imageUses;
+            }
         }
     }
 }
