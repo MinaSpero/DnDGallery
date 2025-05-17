@@ -111,7 +111,7 @@ namespace DnDGallery.Models
             DeletePanelSetEvent?.Invoke(this, new EventArgs());
         }
 
-        public bool IsImageUses(Bitmap image)
+        public bool IsImageUsed(Bitmap image)
         {
             bool result = false;
             foreach (var panel in Panels)

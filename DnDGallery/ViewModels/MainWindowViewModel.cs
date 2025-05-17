@@ -219,7 +219,7 @@ namespace DnDGallery.ViewModels
                 bool imageUses = false;
                 foreach (var scene in Scenes)
                 {
-                    imageUses = imageUses || scene.IsImageUses(item.Image);
+                    imageUses = imageUses || scene.IsImageUsed(item.Image);
                 }
                 if (!imageUses)
                 {
@@ -253,15 +253,7 @@ namespace DnDGallery.ViewModels
                 List<ImageItem> imagesToDelete = new List<ImageItem>();
                 foreach (var image in ImageList)
                 {
-                    bool imageUses = false;
-                    foreach (var scene in Scenes)
-                    {
-                        imageUses = imageUses || scene.IsImageUses(image.Image);
-                    }
-                    if (!imageUses)
-                    {
-                        imagesToDelete.Add(image);
-                    }
+                    if (!image.IsUsed) imagesToDelete.Add(image);
                     else imageUsesCount++;
                 }
 
@@ -486,7 +478,7 @@ namespace DnDGallery.ViewModels
                 bool imageUses = false;
                 foreach (var scene in Scenes)
                 {
-                    imageUses = imageUses || scene.IsImageUses(image.Image);
+                    imageUses = imageUses || scene.IsImageUsed(image.Image);
                 }
                 image.IsUsed = imageUses;
             }
