@@ -300,7 +300,10 @@ namespace DnDGallery.ViewModels
         public void DeleteScene()
         {
             if (Scenes.Count > 1)
+            {
                 Scenes.Remove(SelectedPanelSet);
+                checkAllUsedImages();
+            }
         }
         public void DeleteSceneContextMenu(object sender, EventArgs e)
         {
