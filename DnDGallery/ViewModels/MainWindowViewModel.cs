@@ -138,7 +138,34 @@ namespace DnDGallery.ViewModels
             }
 
         }
+        public void DemonstrationWindowFullScreen(bool state)
+        {
+            if (!_demonstrationWindow.IsVisible)
+            {
+                _demonstrationWindow = new DemonstrationView
+                {
+                    DataContext = new DemonstrationViewModel(DemPanelSet)
+                };
+                _demonstrationWindow.Show();
+            }
 
+            if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
+            else _demonstrationWindow.WindowState = WindowState.Normal;
+        }
+        public async void AboutCommand()
+        {
+            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
+            var aboutDialog = MessageBoxManager.GetMessageBoxStandard(
+                    "О программе",
+                    "© Н. О. Демиденко (MinaSpero), 2025\r\n\r\n" +
+                    "По вопросам и предложениям писать в Telegram: @Mina_Spero\r\n\r\n" +
+                    "Telegram-канал с новостями разработки: https://t.me/minaspero_devlog",
+                    ButtonEnum.Ok,
+                    Icon.None);
+            await aboutDialog.ShowWindowDialogAsync(_mainWindow);
+        }
+
+        // Работа с изображениями
         public async Task OpenImages()
         {
             if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
@@ -232,6 +259,7 @@ namespace DnDGallery.ViewModels
         }
         public async Task DeleteAllImages()
         {
+            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var box = MessageBoxManager.GetMessageBoxCustom(
                 new MsBox.Avalonia.Dto.MessageBoxCustomParams
                 {
@@ -246,7 +274,7 @@ namespace DnDGallery.ViewModels
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
                     SizeToContent = SizeToContent.WidthAndHeight,
                 });
-            var result = await box.ShowAsync();
+            var result = await box.ShowWindowDialogAsync(_mainWindow);
             if (result == "Да")
             {
                 int imageUsesCount = 0;
@@ -288,7 +316,7 @@ namespace DnDGallery.ViewModels
             }
         }
 
-
+        // Работа со сценами
         public void AddScene()
         {
             _scenesCount++;
@@ -417,34 +445,21 @@ namespace DnDGallery.ViewModels
 
                 string openError = "";
                 if (imgOpenError > 0)
-                    loadError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\nЧтобы восстановить сцену, попробуйте разместить перемещенные изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть снова.";
+                    loadError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\n\nЧтобы восстановить сцену, разместите перемещенные изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть сцену снова.";
 
+                if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
                 var success = MessageBoxManager.GetMessageBoxStandard(
                         "Открытие сцен завершено",
                         $"{sceneOpened} сцен было открыто.\n{imgOpened} изображений было открыто.\n{imgLoaded} изображений было загружено из сети." + loadError + openError,
                         ButtonEnum.Ok,
                         Icon.Success);
-                await success.ShowAsync();
+                await success.ShowWindowDialogAsync(_mainWindow);
             }
 
         }
 
-        public void DemonstrationWindowFullScreen(bool state)
-        {
-            if (!_demonstrationWindow.IsVisible)
-            {
-                _demonstrationWindow = new DemonstrationView
-                {
-                    DataContext = new DemonstrationViewModel(DemPanelSet)
-                };
-                _demonstrationWindow.Show();
-            }
 
-            if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
-            else _demonstrationWindow.WindowState = WindowState.Normal;
-        }
-
-
+        // События
         public void ImageAddedToPanel(object sender, EventArgs e)
         {
             SelectedImage = null;

@@ -18,6 +18,9 @@ namespace DnDGallery.Models
         private string _name;
         private string _path;
 
+        private double _scale;
+        private double _offsetX;
+        private double _offsetY;
 
 
         public Bitmap? Image
@@ -44,6 +47,21 @@ namespace DnDGallery.Models
             get { return _path; }
             set { SetProperty(ref _path, value); }
         }
+        public double Scale
+        {
+            get { return _scale; }
+            set { SetProperty(ref _scale, value); }
+        }
+        public double OffsetX
+        {
+            get { return _offsetX;  }
+            set { SetProperty(ref _offsetX, value); }
+        }
+        public double OffsetY
+        {
+            get { return _offsetY; }
+            set { SetProperty(ref _offsetY, value); }
+        }
 
         public event EventHandler ImageAddedEvent;
         public event EventHandler FullScreenEvent;
@@ -55,6 +73,9 @@ namespace DnDGallery.Models
             FullScreen = false;
             Name = "";
             Path = "";
+            Scale = 1.0;
+            OffsetX = 0;
+            OffsetY = 0;
         }
 
         [RelayCommand]
@@ -62,6 +83,9 @@ namespace DnDGallery.Models
         {
             Image = imageItem.Image;
             Path = imageItem.Path;
+            Scale = 1.0;
+            OffsetX = 0;
+            OffsetY = 0;
             ImageAddedEvent?.Invoke(this, EventArgs.Empty);
             imageItem.IsUsed = true;
         }

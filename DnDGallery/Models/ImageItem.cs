@@ -51,9 +51,11 @@ namespace DungeonGallery.Models
         public ImageItem(Bitmap image)
         {
             Image = image;
-            int wPrev = 100;
-            int hPrev = 110;
-            int mod = Image.Size.Width > Image.Size.Height ? (int)(Image.Size.Width / wPrev) : (int)(Image.Size.Height / hPrev);
+
+            // создаем миниатюру для превью, чтобы не перегружать интерфейс
+            int wPreview = 100;
+            int hPreview = 110;
+            int mod = Image.Size.Width > Image.Size.Height ? (int)(Image.Size.Width / wPreview) : (int)(Image.Size.Height / hPreview);
             int w = (int)(Image.Size.Width / mod);
             int h = (int)(Image.Size.Height / mod);
 

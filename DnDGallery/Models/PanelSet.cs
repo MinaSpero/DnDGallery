@@ -95,6 +95,9 @@ namespace DnDGallery.Models
             else
             {
                 if ((PanelItem)sender == FSPanel) FullScreenMode = false;
+                FSPanel.Scale = 1.0;
+                FSPanel.OffsetX = 0;
+                FSPanel.OffsetY = 0;
             }
         }
 
@@ -177,7 +180,7 @@ namespace DnDGallery.Models
                             WindowStartupLocation = WindowStartupLocation.CenterScreen,
                             SizeToContent = SizeToContent.WidthAndHeight,
                         });
-                    var result = await question.ShowAsync();
+                    var result = await question.ShowWindowDialogAsync(_mainWindow);
                     if (result == "Локально")
                     {
                         var dir = await _mainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -208,7 +211,7 @@ namespace DnDGallery.Models
                                 "Изображения сохранены",
                                 $"{imagesToSave} изображений из сети было успешно сохранено.",
                                 ButtonEnum.Ok);
-                            await successSaveToDir.ShowAsync();
+                            await successSaveToDir.ShowWindowDialogAsync(_mainWindow);
                         }
                     }
                 }
@@ -223,7 +226,7 @@ namespace DnDGallery.Models
                     "Сцена была успешно сохранена.",
                     ButtonEnum.Ok,
                     Icon.Success);
-                await success.ShowAsync();
+                await success.ShowWindowDialogAsync(_mainWindow);
             }
         }
 

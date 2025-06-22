@@ -14,7 +14,19 @@
   <Window.DataTemplates>
     <DataTemplate DataType="{x:Type panel:PanelItem}" >
       <Grid>
-        <Image Source="{Binding Image}"/>
+        <Image Source="{Binding Image}"  
+               RenderTransformOrigin="0,0"
+               PointerWheelChanged="Image_PointerWheelChanged" 
+               PointerMoved="Image_PointerMoved" 
+               PointerPressed="Image_PointerPressed" 
+               PointerReleased="Image_PointerReleased">
+          <Image.RenderTransform>
+            <TransformGroup>
+              <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>
+              <TranslateTransform X="{Binding OffsetX}" Y="{Binding OffsetY}"/>
+            </TransformGroup>
+          </Image.RenderTransform>
+        </Image>
       </Grid>
     </DataTemplate>
   </Window.DataTemplates>

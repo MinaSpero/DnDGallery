@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery v0.3.2"
+        Title="Dungeon Gallery v0.4.0"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
@@ -194,7 +194,9 @@
           <Button>
             <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource video_background_effect_regular}"/>
           </Button>-->
-          
+          <Button ToolTip.Tip="О программе" Command="{Binding AboutCommand}">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource question_circle_regular}"/>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
