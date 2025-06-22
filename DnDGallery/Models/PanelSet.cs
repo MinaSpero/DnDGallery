@@ -133,7 +133,7 @@ namespace DnDGallery.Models
 
         public void EndRenameSet()
         {
-            Name = NewName;
+            if (NewName != "") Name = NewName;
             RenameMode = false;
         }
 
