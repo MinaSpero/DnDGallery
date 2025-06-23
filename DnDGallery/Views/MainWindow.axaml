@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery v0.4.0"
+        Title="Dungeon Gallery v0.5.0"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
@@ -20,7 +20,13 @@
 
   <Window.DataTemplates>
     <DataTemplate DataType="{x:Type panel:PanelItem}" >
-      <Border BorderThickness="1" BorderBrush="White">
+      <Border BorderThickness="1" 
+              BorderBrush="White"
+              Background="Transparent"
+              PointerPressed="OnDragStartPanel"
+              DragDrop.AllowDrop="True"
+              DragDrop.DragOver="OnDragOverPanel"
+              DragDrop.Drop="OnDropPanel">
         <Grid>
           <Image Source="{Binding Image}"/>
           <Button ToolTip.Tip="Убрать изображение" Command="{Binding DeleteImage}" VerticalAlignment="Top" HorizontalAlignment="Right" >
@@ -86,7 +92,16 @@
             </Button>
           </StackPanel>
         </Grid>
-        <ListBox DragDrop.AllowDrop="True" Name="ImageListBox" SelectedItem="{Binding SelectedImage}" SelectionMode="Toggle" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.AllowAutoHide="False" ItemsSource="{Binding ImageList, Mode=TwoWay}" Height="150">
+        <ListBox DragDrop.AllowDrop="True" 
+                 DragDrop.Drop="OnDropFiles"
+                 DragDrop.DragOver="OnDragOverFiles"
+                 Name="ImageListBox" 
+                 SelectedItem="{Binding SelectedImage}" 
+                 SelectionMode="Toggle" 
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" 
+                 ScrollViewer.AllowAutoHide="False" 
+                 ItemsSource="{Binding ImageList, Mode=TwoWay}" 
+                 Height="150">
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Orientation="Horizontal"/>

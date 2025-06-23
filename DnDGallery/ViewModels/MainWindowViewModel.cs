@@ -22,7 +22,6 @@ using Avalonia.Controls.Shapes;
 using System.Linq;
 using System.Text.Json;
 using MsBox.Avalonia.Models;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using Path = System.IO.Path;
 
 namespace DnDGallery.ViewModels
@@ -157,8 +156,8 @@ namespace DnDGallery.ViewModels
             if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var aboutDialog = MessageBoxManager.GetMessageBoxStandard(
                     "О программе",
-                    "© Н. О. Демиденко (MinaSpero), 2025\r\n\r\n" +
-                    "По вопросам и предложениям писать в Telegram: @Mina_Spero\r\n\r\n" +
+                    "© Демиденко Н.О. (MinaSpero), 2025\n\n" +
+                    "По вопросам и предложениям писать в Telegram: @Mina_Spero\n\n" +
                     "Telegram-канал с новостями разработки: https://t.me/minaspero_devlog",
                     ButtonEnum.Ok,
                     Icon.None);
@@ -439,21 +438,28 @@ namespace DnDGallery.ViewModels
 
             if (files.Count > 0)
             {
-                string loadError = "";
-                if (imgLoadError > 0)
-                    loadError = $"\n\n{imgLoadError} изображений из сети не удалось загрузить.";
+                if (imgOpenError == 0 && imgOpenError == 0)
+                {
+                    Log = $"{sceneOpened} сцен было успешно открыто. {imgOpened + imgLoaded} изображений добавлено.";
+                }
+                else
+                {
+                    string loadError = "";
+                    if (imgLoadError > 0)
+                        loadError = $"\n\n{imgLoadError} изображений из сети не удалось загрузить.";
 
-                string openError = "";
-                if (imgOpenError > 0)
-                    loadError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\n\nЧтобы восстановить сцену, разместите перемещенные изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть сцену снова.";
+                    string openError = "";
+                    if (imgOpenError > 0)
+                        openError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\n\nЧтобы восстановить сцену, разместите изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть сцену снова.";
 
-                if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
-                var success = MessageBoxManager.GetMessageBoxStandard(
-                        "Открытие сцен завершено",
-                        $"{sceneOpened} сцен было открыто.\n{imgOpened} изображений было открыто.\n{imgLoaded} изображений было загружено из сети." + loadError + openError,
-                        ButtonEnum.Ok,
-                        Icon.Success);
-                await success.ShowWindowDialogAsync(_mainWindow);
+                    if (_mainWindow == null)  _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
+                    var success = MessageBoxManager.GetMessageBoxStandard(
+                            "Открытие сцен завершено",
+                            $"{sceneOpened} сцен было открыто.\n{imgOpened} изображений было открыто.\n{imgLoaded} изображений было загружено из сети." + loadError + openError,
+                            ButtonEnum.Ok,
+                            Icon.Success);
+                    await success.ShowWindowDialogAsync(_mainWindow);
+                }
             }
 
         }
