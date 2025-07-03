@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery v0.5.0"
+        Title="Dungeon Gallery v0.6.0"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
@@ -41,14 +41,14 @@
             <PathIcon Height="20" Width="20" Foreground="Red" Data="{StaticResource dismiss_circle_regular}"/>
           </Button>
           <ToggleButton ToolTip.Tip="Развернуть изображение" IsChecked="{Binding FullScreen}" VerticalAlignment="Bottom" HorizontalAlignment="Center" >
-            <Button.IsVisible>
+            <ToggleButton.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="Image"
                          Converter="{x:Static ObjectConverters.IsNotNull}"/>
                 <Binding Path="#ImageListBox.SelectedItem"
                          Converter="{x:Static ObjectConverters.IsNull}"/>
               </MultiBinding>
-            </Button.IsVisible>
+            </ToggleButton.IsVisible>
             <PathIcon Height="40" Width="40" Foreground="White" Data="{StaticResource zoom_in_regular}"/>
           </ToggleButton>
           <Button ToolTip.Tip="Добавить изображение в сцену" Command="{Binding AddSingleImage}" CommandParameter="{Binding #ImageListBox.SelectedItem}" IsVisible="{Binding #ImageListBox.SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" >
@@ -70,7 +70,7 @@
             <Button ToolTip.Tip="Открыть изображение" Command="{Binding OpenImages}">
               <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource image_add_regular}"/>
             </Button>
-            <ToggleButton ToolTip.Tip="Вставить из URL" Name="WebToggle" IsChecked="{Binding WebToggleChecked}">
+            <ToggleButton ToolTip.Tip="Загрузить по URL" Name="WebToggle" IsChecked="{Binding WebToggleChecked}">
               <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource globe_add_regular}"/>
             </ToggleButton>
             <TextBox Watermark="URL изображения" ToolTip.Tip="Найдите изображение в браузере, нажмите на него правой кнопкой мыши -> 'Копировать URL (адрес) картинки'" Width="200" Text="{Binding WebUrl}" IsVisible="{Binding #WebToggle.IsChecked}"/>
@@ -92,15 +92,15 @@
             </Button>
           </StackPanel>
         </Grid>
-        <ListBox DragDrop.AllowDrop="True" 
-                 DragDrop.Drop="OnDropFiles"
-                 DragDrop.DragOver="OnDragOverFiles"
-                 Name="ImageListBox" 
+        <ListBox Name="ImageListBox" 
+                 ItemsSource="{Binding ImageList, Mode=TwoWay}" 
                  SelectedItem="{Binding SelectedImage}" 
                  SelectionMode="Toggle" 
+                 DragDrop.AllowDrop="True" 
+                 DragDrop.Drop="OnDropFiles"
+                 DragDrop.DragOver="OnDragOverFiles"
                  ScrollViewer.HorizontalScrollBarVisibility="Auto" 
                  ScrollViewer.AllowAutoHide="False" 
-                 ItemsSource="{Binding ImageList, Mode=TwoWay}" 
                  Height="150">
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
@@ -201,14 +201,57 @@
             <PathIcon Height="40" Width="20" Foreground="Black" Data="{StaticResource slide_size_regular}"/>
           </ToggleButton>
         </StackPanel>
-        <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
-          <!--Будущие функции-->
-          <!--<Button>
-            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource timer_regular}"/>
-          </Button>
-          <Button>
+        <StackPanel Grid.Row="1" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0 5" Spacing="5" >
+          <Button ToolTip.Tip="Настройки фона">
             <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource video_background_effect_regular}"/>
-          </Button>-->
+            <Button.Flyout>
+              <Flyout Placement="Left">
+                <StackPanel Width="340" Spacing="10">
+                  <RadioButton GroupName="Background" IsChecked="{Binding BgModel.BgColorMode}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Цвет" VerticalAlignment="Center" Margin="5"/>
+                      <ColorPicker Name="BackgroundColorPicker" Width="200" Color="{Binding BgModel.BgColor}" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton GroupName="Background" IsChecked="{Binding BgModel.BgImageMode}" IsEnabled="{Binding !!BgModel.BgImages.Count}">
+                    <StackPanel Orientation="Vertical" Spacing="5">
+                      <TextBlock Text="Фоновое изображение" VerticalAlignment="Center" Margin="5"/>
+                      <ListBox ItemsSource="{Binding BgModel.BgImages}"
+                               SelectedItem="{Binding BgModel.SelectedBgImage}"
+                               SelectionMode="AlwaysSelected"
+                               ScrollViewer.VerticalScrollBarVisibility="Auto"
+                               ScrollViewer.AllowAutoHide="False"
+                               MaxHeight="300">
+                        <ListBox.Styles>
+                          <Style Selector="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                          </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel />
+                          </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <Image Source="{Binding ImagePreview}" Width="64" Height="64" Margin="4"/>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </StackPanel>
+                  </RadioButton>
+                  <Button ToolTip.Tip="Обновить список фоновых изображений" Command="{Binding RefreshBgImagesCommand}">
+                    <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource arrow_sync_regular}"/>
+                  </Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
+          <Button ToolTip.Tip="Справка" Command="{Binding HelpCommand}">
+            <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource book_question_mark_regular}"/>
+          </Button>
           <Button ToolTip.Tip="О программе" Command="{Binding AboutCommand}">
             <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource question_circle_regular}"/>
           </Button>

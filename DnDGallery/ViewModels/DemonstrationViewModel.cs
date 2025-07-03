@@ -1,10 +1,6 @@
-﻿using Avalonia.Media.Imaging;
-using DnDGallery.Models;
+﻿using DnDGallery.Models;
+using DungeonGallery.Models;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DnDGallery.ViewModels
 {
@@ -17,9 +13,17 @@ namespace DnDGallery.ViewModels
             set { SetProperty(ref _panelSet, value); }
         }
 
-        public DemonstrationViewModel(PanelSet panelSet)
+        private BackgroundModel _bgModel;
+        public BackgroundModel BgModel
+        {
+            get { return _bgModel; }
+            set { SetProperty(ref _bgModel, value); }
+        }
+
+        public DemonstrationViewModel(PanelSet panelSet, BackgroundModel bgModel)
         {
             PanelSet = panelSet;
+            BgModel = bgModel;
         }
 
         public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight)

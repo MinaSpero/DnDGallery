@@ -1,25 +1,16 @@
-﻿using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Input;
+﻿using Avalonia.Controls;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Platform.Storage;
-using CommunityToolkit.Mvvm.ComponentModel;
 using DnDGallery.Models;
-using DnDGallery.Views;
 using DungeonGallery.Models;
 using MsBox.Avalonia.Enums;
 using MsBox.Avalonia;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Avalonia.Controls.Shapes;
-using System.Linq;
 using System.Text.Json;
 using MsBox.Avalonia.Models;
 using Path = System.IO.Path;
@@ -28,9 +19,11 @@ namespace DnDGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private Window _mainWindow;
+        public Window DGMainWindow;
+
         private Window _demonstrationWindow;
         private int _scenesCount;
+        //private string _bgImagesPath;
 
         private PanelSet _demPanelSet;
         public PanelSet DemPanelSet
@@ -47,6 +40,7 @@ namespace DnDGallery.ViewModels
             set { SetProperty(ref _log, value); }
         }
 
+        // Галерея изображений
         private bool _webToggleChecked;
         public bool WebToggleChecked
         {
@@ -60,22 +54,6 @@ namespace DnDGallery.ViewModels
             get { return _webUrl; }
             set { SetProperty(ref _webUrl, value); }
         }
-
-        private ObservableCollection<PanelSet> _scenes;
-        public ObservableCollection<PanelSet> Scenes
-        {
-            get { return _scenes; }
-            set { SetProperty(ref _scenes, value); }
-        }
-
-        private PanelSet _selectedPanelSet;
-        public PanelSet SelectedPanelSet
-        {
-            get { return _selectedPanelSet; }
-            set { SetProperty(ref _selectedPanelSet, value); }
-        }
-
-
         private ObservableCollection<ImageItem> _imageList;
         public ObservableCollection<ImageItem> ImageList
         {
@@ -90,14 +68,37 @@ namespace DnDGallery.ViewModels
             set { SetProperty(ref _selectedImage, value); }
         }
 
+        // Сцены
+        private ObservableCollection<PanelSet> _scenes;
+        public ObservableCollection<PanelSet> Scenes
+        {
+            get { return _scenes; }
+            set { SetProperty(ref _scenes, value); }
+        }
 
+        private PanelSet _selectedPanelSet;
+        public PanelSet SelectedPanelSet
+        {
+            get { return _selectedPanelSet; }
+            set { SetProperty(ref _selectedPanelSet, value); }
+        }
+
+        // Фоны
+        private BackgroundModel _bgModel;
+        public BackgroundModel BgModel
+        {
+            get { return _bgModel; }
+            set { SetProperty(ref _bgModel, value); }
+        }
 
         public MainWindowViewModel()
         {
             ImageList = new ObservableCollection<ImageItem>();
+
             SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel, ImageDeletedFromPanel);
             SelectedPanelSet.IsActive = true;
             SelectedPanelSet.DeletePanelSetEvent += DeleteSceneContextMenu;
+
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
             _scenesCount = 1;
 
@@ -106,13 +107,15 @@ namespace DnDGallery.ViewModels
             WebToggleChecked = false;
             WebUrl = string.Empty;
 
-            _demonstrationWindow = new DemonstrationView
-            {
-                DataContext = new DemonstrationViewModel(DemPanelSet)
-            };
-            _demonstrationWindow.Show();
+            BgModel = new BackgroundModel();
 
             Log = "";
+
+            _demonstrationWindow = new DemonstrationView
+            {
+                DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
+            };
+            _demonstrationWindow.Show();
 
             DemoScript();
 
@@ -143,7 +146,7 @@ namespace DnDGallery.ViewModels
             {
                 _demonstrationWindow = new DemonstrationView
                 {
-                    DataContext = new DemonstrationViewModel(DemPanelSet)
+                    DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
                 };
                 _demonstrationWindow.Show();
             }
@@ -151,25 +154,66 @@ namespace DnDGallery.ViewModels
             if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
             else _demonstrationWindow.WindowState = WindowState.Normal;
         }
+
         public async void AboutCommand()
         {
-            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var aboutDialog = MessageBoxManager.GetMessageBoxStandard(
                     "О программе",
                     "© Демиденко Н.О. (MinaSpero), 2025\n\n" +
-                    "По вопросам и предложениям писать в Telegram: @Mina_Spero\n\n" +
+                    "Контакты:\n" +
+                    "    ВКонтакте: https://vk.com/mina_spero\n" +
+                    "    Telegram: @Mina_Spero\n\n" +
+                    "Группа ВКонтакте \"Уголок Мины\": https://vk.com/art_of_mina\n" +
                     "Telegram-канал с новостями разработки: https://t.me/minaspero_devlog",
                     ButtonEnum.Ok,
                     Icon.None);
-            await aboutDialog.ShowWindowDialogAsync(_mainWindow);
+            await aboutDialog.ShowWindowDialogAsync(DGMainWindow);
+        }
+        public async void HelpCommand()
+        {
+            string helpPath = "README.md";
+            string helpText;
+            try
+            {
+                helpText = File.ReadAllText(helpPath);
+            }
+            catch (Exception ex)
+            {
+                helpText = $"# Файл {helpPath} отсутствует.";
+            }
+
+            var screen = DGMainWindow.Screens.Primary;
+            var bounds = screen.Bounds;
+
+            int width = bounds.Width;
+            int height = bounds.Height;
+
+            var box = MessageBoxManager.GetMessageBoxCustom(
+                new MsBox.Avalonia.Dto.MessageBoxCustomParams
+                {
+                    ButtonDefinitions = new List<ButtonDefinition>
+                    {
+                        new ButtonDefinition { Name = "Закрыть", },
+                    },
+                    ContentTitle = "Справка",
+                    ContentMessage = helpText,
+                    Icon = Icon.None,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    CanResize = true,
+                    MaxWidth = 600,
+                    MaxHeight = height - 300,
+                    SizeToContent = SizeToContent.WidthAndHeight,
+                    
+                    Markdown = true,
+                });
+
+            await box.ShowAsync();
         }
 
         // Работа с изображениями
         public async Task OpenImages()
         {
-            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
-
-            var files = await _mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await DGMainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Открыть изображения",
                 AllowMultiple = true,
@@ -212,6 +256,7 @@ namespace DnDGallery.ViewModels
         {
             if (WebUrl != "")
             {
+                string errorMessage = "";
                 using var httpClient = new HttpClient();
                 try
                 {
@@ -225,11 +270,23 @@ namespace DnDGallery.ViewModels
                 }
                 catch (HttpRequestException ex)
                 {
-                    Log = $"При подключении произошла ошибка: {ex.Message}";
+                    errorMessage = $"При подключении произошла ошибка:\n\n{ex.Message}";
                 }
                 catch (Exception ex)
                 {
-                    Log = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.";
+                    errorMessage = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.\n\n{ex.Message}";
+                }
+
+                if (errorMessage != "")
+                {
+                    var box = MessageBoxManager.GetMessageBoxStandard(
+                        "Ошибка",
+                        errorMessage,
+                        ButtonEnum.Ok,
+                        Icon.Error,
+                        WindowStartupLocation.CenterScreen);
+                    await box.ShowWindowDialogAsync(DGMainWindow);
+                    Log = "Не удалось загрузить изображение.";
                 }
 
                 WebToggleChecked = false;
@@ -258,7 +315,6 @@ namespace DnDGallery.ViewModels
         }
         public async Task DeleteAllImages()
         {
-            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
             var box = MessageBoxManager.GetMessageBoxCustom(
                 new MsBox.Avalonia.Dto.MessageBoxCustomParams
                 {
@@ -273,7 +329,7 @@ namespace DnDGallery.ViewModels
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
                     SizeToContent = SizeToContent.WidthAndHeight,
                 });
-            var result = await box.ShowWindowDialogAsync(_mainWindow);
+            var result = await box.ShowWindowDialogAsync(DGMainWindow);
             if (result == "Да")
             {
                 int imageUsesCount = 0;
@@ -344,18 +400,15 @@ namespace DnDGallery.ViewModels
             }
             SelectedPanelSet.IsActive = true;
             DemPanelSet = SelectedPanelSet;
-            _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet);
+            _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet, BgModel);
         }
         public async Task OpenScene()
         {
-
-            if (_mainWindow == null) _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
-
             FilePickerFileType type = new FilePickerFileType("json")
             {
                 Patterns = new[] { "*.json" },
             };
-            var files = await _mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await DGMainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Открыть сцену",
                 AllowMultiple = true,
@@ -450,20 +503,37 @@ namespace DnDGallery.ViewModels
 
                     string openError = "";
                     if (imgOpenError > 0)
-                        openError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\n\nЧтобы восстановить сцену, разместите изображения в одной папке с файлом сохранения сцены, после чего попробуйте открыть сцену снова.";
+                        openError = $"\n\n{imgOpenError} изображений не удалось открыть. Возможно, изображения были перемещены или удалены.\n\nОбратитесь к справке, чтобы узнать, как можно попытаться восстановить сцену.";
 
-                    if (_mainWindow == null)  _mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
                     var success = MessageBoxManager.GetMessageBoxStandard(
                             "Открытие сцен завершено",
                             $"{sceneOpened} сцен было открыто.\n{imgOpened} изображений было открыто.\n{imgLoaded} изображений было загружено из сети." + loadError + openError,
                             ButtonEnum.Ok,
                             Icon.Success);
-                    await success.ShowWindowDialogAsync(_mainWindow);
+                    await success.ShowWindowDialogAsync(DGMainWindow);
                 }
             }
 
         }
 
+        // Фоны
+        public async void RefreshBgImagesCommand()
+        {
+            BgModel.BgImages.Clear();
+            bool result = BgModel.RefreshList();
+            if (!result || BgModel.BgImages.Count == 0)
+            {
+                //Log = "Папка Backgrounds пуста или содержит неподходящие файлы";
+                BgModel.BgColorMode = true;
+                var box = MessageBoxManager.GetMessageBoxStandard("Папка с фоновыми изображениями пуста!", 
+                    $"Папка с фоновыми изображениями пуста.\n" +
+                    $"Добавьте изображения в папку \"{BgModel.BgImagesPath}\" в папке с программой и обновите список фоновых изображений.", 
+                    ButtonEnum.Ok, 
+                    Icon.Warning, 
+                    WindowStartupLocation.CenterScreen);
+                await box.ShowWindowDialogAsync(DGMainWindow);
+            }
+        }
 
         // События
         public void ImageAddedToPanel(object sender, EventArgs e)
@@ -507,5 +577,7 @@ namespace DnDGallery.ViewModels
                 image.IsUsed = imageUses;
             }
         }
+
+
     }
 }

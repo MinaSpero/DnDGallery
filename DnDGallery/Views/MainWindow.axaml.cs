@@ -1,15 +1,8 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.VisualTree;
 using DnDGallery.Models;
 using DnDGallery.ViewModels;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
 
 namespace DnDGallery.Views
 {
@@ -18,6 +11,13 @@ namespace DnDGallery.Views
         public MainWindow()
         {
             InitializeComponent();
+        }
+        protected override void OnOpened(EventArgs e)
+        {
+            base.OnOpened(e);
+            MainWindowViewModel vm = (MainWindowViewModel)DataContext;
+            if (vm.DGMainWindow == null) vm.DGMainWindow = this;
+            //if (vm._mainWindow == null) vm._mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
         }
 
 
@@ -31,6 +31,7 @@ namespace DnDGallery.Views
                 vm.DragImages(items);
             }
         }
+
 
         void OnDragOverFiles(object? sender, DragEventArgs e)
         {
