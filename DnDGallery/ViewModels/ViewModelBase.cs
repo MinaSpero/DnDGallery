@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace DnDGallery.ViewModels
+namespace DungeonGallery.ViewModels
 {
     public class ViewModelBase : ObservableObject
     {

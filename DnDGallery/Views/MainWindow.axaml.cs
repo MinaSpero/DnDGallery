@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using DnDGallery.Models;
-using DnDGallery.ViewModels;
+using DungeonGallery.Models;
+using DungeonGallery.ViewModels;
 using System;
 
-namespace DnDGallery.Views
+namespace DungeonGallery.Views
 {
     public partial class MainWindow : Window
     {

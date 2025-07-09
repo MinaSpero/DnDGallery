@@ -1,9 +1,9 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using DnDGallery.ViewModels;
+using DungeonGallery.ViewModels;
 
-namespace DnDGallery
+namespace DungeonGallery
 {
     public class ViewLocator : IDataTemplate
     {

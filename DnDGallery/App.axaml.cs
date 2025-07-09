@@ -6,10 +6,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
-using DnDGallery.ViewModels;
-using DnDGallery.Views;
+using DungeonGallery.ViewModels;
+using DungeonGallery.Views;
 
-namespace DnDGallery
+namespace DungeonGallery
 {
     public partial class App : Application
     {

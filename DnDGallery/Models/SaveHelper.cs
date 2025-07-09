@@ -1,4 +1,4 @@
-﻿using DnDGallery.Models;
+﻿using DungeonGallery.Models;
 using System;
 using System.Collections.Generic;
 

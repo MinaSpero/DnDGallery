@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using DnDGallery.ViewModels;
+using DungeonGallery.ViewModels;
 
-namespace DnDGallery;
+namespace DungeonGallery;
 
 public partial class DemonstrationView : Window
 {

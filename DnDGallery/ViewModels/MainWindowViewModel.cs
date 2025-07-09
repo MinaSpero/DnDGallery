@@ -1,7 +1,7 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
-using DnDGallery.Models;
+using DungeonGallery.Models;
 using DungeonGallery.Models;
 using MsBox.Avalonia;
 using MsBox.Avalonia.Models;
@@ -14,9 +14,8 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text.Json;
 using Path = System.IO.Path;
-using DungeonGallery;
 
-namespace DnDGallery.ViewModels
+namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {

@@ -1,10 +1,9 @@
 ﻿using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DungeonGallery.Models;
 using System;
 
-namespace DnDGallery.Models
+namespace DungeonGallery.Models
 {
     public partial class PanelItem : ObservableObject
     {

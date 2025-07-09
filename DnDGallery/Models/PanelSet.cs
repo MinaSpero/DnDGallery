@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
-using DungeonGallery.Models;
 using MsBox.Avalonia.Enums;
 using MsBox.Avalonia;
 using System.IO;
@@ -15,7 +14,7 @@ using Avalonia.Controls;
 using MsBox.Avalonia.Models;
 using System.Collections.ObjectModel;
 
-namespace DnDGallery.Models
+namespace DungeonGallery.Models
 {
     
     public class PanelSet : ObservableObject

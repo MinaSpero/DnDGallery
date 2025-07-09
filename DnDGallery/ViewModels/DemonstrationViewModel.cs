@@ -1,8 +1,7 @@
-﻿using DnDGallery.Models;
-using DungeonGallery.Models;
+﻿using DungeonGallery.Models;
 using System;
 
-namespace DnDGallery.ViewModels
+namespace DungeonGallery.ViewModels
 {
     public class DemonstrationViewModel : ViewModelBase
     {

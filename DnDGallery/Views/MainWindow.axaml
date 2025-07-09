@@ -1,12 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:DnDGallery.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
-        x:Class="DnDGallery.Views.MainWindow"
+        xmlns:vm="using:DungeonGallery.ViewModels"
+        xmlns:model="using:DungeonGallery.Models"
+        x:Class="DungeonGallery.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
         Title="Dungeon Gallery"
         MinWidth="600" MinHeight="500"
@@ -19,7 +19,7 @@
   </Design.DataContext>-->
 
   <Window.DataTemplates>
-    <DataTemplate DataType="{x:Type panel:PanelItem}" >
+    <DataTemplate DataType="{x:Type model:PanelItem}" >
       <Border BorderThickness="1" 
               BorderBrush="White"
               Background="Transparent"
@@ -65,7 +65,7 @@
     </Panel>
     <Border DockPanel.Dock="Bottom" Height="200" CornerRadius="5" Margin="5 0 5 5" Background="White" BoxShadow="0 0 5 0 Black">
       <StackPanel Orientation="Vertical">
-        <Grid ColumnDefinitions="Auto, *, Auto, * , Auto">
+        <Grid ColumnDefinitions="Auto, *, Auto, *, Auto">
           <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5" Spacing="5">
             <Button ToolTip.Tip="Открыть изображение" Command="{Binding OpenImages}">
               <PathIcon Height="20" Width="20" Foreground="Black" Data="{StaticResource image_add_regular}"/>
@@ -108,7 +108,7 @@
             </ItemsPanelTemplate>
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
-            <DataTemplate>
+            <DataTemplate DataType="{x:Type model:ImageItem}">
               <Grid>
                 <Border BorderBrush="Goldenrod" BorderThickness="3" Margin="-10 -5" BoxShadow="0 0 5 2 GoldenRod" IsVisible="{Binding IsUsed}"/>
                 <Image Source="{Binding ImagePreview}" Width="100" Height="110"/>
@@ -233,7 +233,7 @@
                           </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
-                          <DataTemplate>
+                          <DataTemplate DataType="{x:Type model:BackgroundImageItem}">
                             <Image Source="{Binding ImagePreview}" Width="64" Height="64" ToolTip.Tip="{Binding FileName}" Margin="4"/>
                           </DataTemplate>
                         </ListBox.ItemTemplate>
