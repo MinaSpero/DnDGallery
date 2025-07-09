@@ -10,9 +10,16 @@ public partial class DemonstrationView : Window
     public DemonstrationView()
     {
         InitializeComponent();
+
+        /*this.Closing += (_, e) =>
+        {
+            // Условие, при котором закрытие запрещено
+            e.Cancel = true;
+        };*/
     }
 
-    void Image_PointerWheelChanged(object sender, PointerWheelEventArgs args)
+
+void Image_PointerWheelChanged(object sender, PointerWheelEventArgs args)
     {
         var position = args.GetPosition((Image)sender);
 

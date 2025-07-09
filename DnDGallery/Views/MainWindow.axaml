@@ -8,7 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         xmlns:panel="using:DnDGallery.Models"
         Icon="/Assets/DG-icon.ico"
-        Title="Dungeon Gallery v0.6.0"
+        Title="Dungeon Gallery v0.6.1"
         MinWidth="600" MinHeight="500"
         Width="900" Height="600">
 
@@ -197,7 +197,7 @@
     <Border DockPanel.Dock="Right" Width="50" CornerRadius="5" Margin="5" Background="White" BoxShadow="0 0 5 0 Black">
       <Grid RowDefinitions="Auto, * Auto">
         <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
-          <ToggleButton ToolTip.Tip="Развернуть окно демонстрации на весь экран" Command="{Binding DemonstrationWindowFullScreen}" CommandParameter="{Binding $self.IsChecked}">
+          <ToggleButton ToolTip.Tip="Развернуть окно демонстрации на весь экран" IsChecked="{Binding DemWindowFullScreen}">
             <PathIcon Height="40" Width="20" Foreground="Black" Data="{StaticResource slide_size_regular}"/>
           </ToggleButton>
         </StackPanel>
@@ -209,13 +209,13 @@
                 <StackPanel Width="340" Spacing="10">
                   <RadioButton GroupName="Background" IsChecked="{Binding BgModel.BgColorMode}">
                     <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="Цвет" VerticalAlignment="Center" Margin="5"/>
-                      <ColorPicker Name="BackgroundColorPicker" Width="200" Color="{Binding BgModel.BgColor}" />
+                      <Label Content="Цвет" VerticalAlignment="Center" Margin="5"/>
+                      <ColorPicker Width="250" Color="{Binding BgModel.BgColor}" />
                     </StackPanel>
                   </RadioButton>
                   <RadioButton GroupName="Background" IsChecked="{Binding BgModel.BgImageMode}" IsEnabled="{Binding !!BgModel.BgImages.Count}">
                     <StackPanel Orientation="Vertical" Spacing="5">
-                      <TextBlock Text="Фоновое изображение" VerticalAlignment="Center" Margin="5"/>
+                      <Label Content="Фоновое изображение" VerticalAlignment="Center" Margin="5"/>
                       <ListBox ItemsSource="{Binding BgModel.BgImages}"
                                SelectedItem="{Binding BgModel.SelectedBgImage}"
                                SelectionMode="AlwaysSelected"
@@ -234,7 +234,7 @@
                         </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
                           <DataTemplate>
-                            <Image Source="{Binding ImagePreview}" Width="64" Height="64" Margin="4"/>
+                            <Image Source="{Binding ImagePreview}" Width="64" Height="64" ToolTip.Tip="{Binding FileName}" Margin="4"/>
                           </DataTemplate>
                         </ListBox.ItemTemplate>
                       </ListBox>

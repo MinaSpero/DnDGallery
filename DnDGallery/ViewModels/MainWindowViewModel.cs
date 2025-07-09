@@ -22,6 +22,30 @@ namespace DnDGallery.ViewModels
         public Window DGMainWindow;
 
         private Window _demonstrationWindow;
+        private bool _demWindowFullScreen;
+        public bool DemWindowFullScreen
+        {
+            get { return _demWindowFullScreen; }
+            set 
+            { 
+                SetProperty(ref _demWindowFullScreen, value);
+                if (!_demonstrationWindow.IsVisible)
+                {
+                    _demonstrationWindow = new DemonstrationView
+                    {
+                        DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
+                    };
+                    _demonstrationWindow.Show();
+                    DemWindowFullScreen = false;
+                }
+                else
+                {
+                    if (value) _demonstrationWindow.WindowState = WindowState.FullScreen;
+                    else _demonstrationWindow.WindowState = WindowState.Normal;
+                }
+            }
+        }
+
         private int _scenesCount;
         //private string _bgImagesPath;
 
@@ -116,6 +140,7 @@ namespace DnDGallery.ViewModels
                 DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
             };
             _demonstrationWindow.Show();
+            DemWindowFullScreen = false;
 
             DemoScript();
 
@@ -139,20 +164,6 @@ namespace DnDGallery.ViewModels
                 Log = ex.Message;
             }
 
-        }
-        public void DemonstrationWindowFullScreen(bool state)
-        {
-            if (!_demonstrationWindow.IsVisible)
-            {
-                _demonstrationWindow = new DemonstrationView
-                {
-                    DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
-                };
-                _demonstrationWindow.Show();
-            }
-
-            if (state) _demonstrationWindow.WindowState = WindowState.FullScreen;
-            else _demonstrationWindow.WindowState = WindowState.Normal;
         }
 
         public async void AboutCommand()
@@ -182,32 +193,32 @@ namespace DnDGallery.ViewModels
                 helpText = $"# Файл {helpPath} отсутствует.";
             }
 
-            var screen = DGMainWindow.Screens.Primary;
-            var bounds = screen.Bounds;
+            //var screen = DGMainWindow.Screens.Primary;
+            //var bounds = screen.Bounds;
 
-            int width = bounds.Width;
-            int height = bounds.Height;
+            //int width = bounds.Width;
+            //int height = bounds.Height;
 
             var box = MessageBoxManager.GetMessageBoxCustom(
                 new MsBox.Avalonia.Dto.MessageBoxCustomParams
                 {
                     ButtonDefinitions = new List<ButtonDefinition>
                     {
-                        new ButtonDefinition { Name = "Закрыть", },
+                        new ButtonDefinition { Name = "Закрыть справку", },
                     },
                     ContentTitle = "Справка",
                     ContentMessage = helpText,
                     Icon = Icon.None,
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
                     CanResize = true,
-                    MaxWidth = 600,
-                    MaxHeight = height - 300,
+                    //MaxWidth = 600,
+                    //MaxHeight = height - 300,
                     SizeToContent = SizeToContent.WidthAndHeight,
                     
                     Markdown = true,
                 });
 
-            await box.ShowAsync();
+            await box.ShowAsPopupAsync(DGMainWindow);
         }
 
         // Работа с изображениями

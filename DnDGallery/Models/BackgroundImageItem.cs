@@ -9,6 +9,12 @@ namespace DungeonGallery.Models
     public class BackgroundImageItem : ObservableObject
     {
         private string _path;
+        private string _fileName;
+        public string FileName
+        {
+            get { return _fileName; }
+            set { SetProperty(ref _fileName, value); }
+        }
         private Bitmap? _imagePreview;
         public Bitmap? ImagePreview
         {
@@ -22,6 +28,7 @@ namespace DungeonGallery.Models
             try
             {
                 _path = path;
+                FileName = Path.GetFileNameWithoutExtension(_path);
                 using var stream = File.OpenRead(_path);
                 Bitmap image = new Bitmap(stream);
 
@@ -33,6 +40,7 @@ namespace DungeonGallery.Models
                 int h = (int)(image.Size.Height / mod);
 
                 ImagePreview = image.CreateScaledBitmap(new PixelSize(w, h));
+                
                 image.Dispose();
             }
             catch (Exception ex)
