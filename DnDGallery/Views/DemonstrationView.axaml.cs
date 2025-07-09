@@ -10,12 +10,6 @@ public partial class DemonstrationView : Window
     public DemonstrationView()
     {
         InitializeComponent();
-
-        /*this.Closing += (_, e) =>
-        {
-            // Условие, при котором закрытие запрещено
-            e.Cancel = true;
-        };*/
     }
 
 

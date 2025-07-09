@@ -3,8 +3,9 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using DnDGallery.Models;
 using DungeonGallery.Models;
-using MsBox.Avalonia.Enums;
 using MsBox.Avalonia;
+using MsBox.Avalonia.Models;
+using MsBox.Avalonia.Enums;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -12,13 +13,14 @@ using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text.Json;
-using MsBox.Avalonia.Models;
 using Path = System.IO.Path;
+using DungeonGallery;
 
 namespace DnDGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
+        private const string _version = "0.6.2 (x86)";
         public Window DGMainWindow;
 
         private Window _demonstrationWindow;
@@ -168,57 +170,30 @@ namespace DnDGallery.ViewModels
 
         public async void AboutCommand()
         {
-            var aboutDialog = MessageBoxManager.GetMessageBoxStandard(
-                    "О программе",
-                    "© Демиденко Н.О. (MinaSpero), 2025\n\n" +
-                    "Контакты:\n" +
-                    "    ВКонтакте: https://vk.com/mina_spero\n" +
-                    "    Telegram: @Mina_Spero\n\n" +
-                    "Группа ВКонтакте \"Уголок Мины\": https://vk.com/art_of_mina\n" +
-                    "Telegram-канал с новостями разработки: https://t.me/minaspero_devlog",
-                    ButtonEnum.Ok,
-                    Icon.None);
-            await aboutDialog.ShowWindowDialogAsync(DGMainWindow);
-        }
-        public async void HelpCommand()
-        {
-            string helpPath = "README.md";
-            string helpText;
-            try
-            {
-                helpText = File.ReadAllText(helpPath);
-            }
-            catch (Exception ex)
-            {
-                helpText = $"# Файл {helpPath} отсутствует.";
-            }
-
-            //var screen = DGMainWindow.Screens.Primary;
-            //var bounds = screen.Bounds;
-
-            //int width = bounds.Width;
-            //int height = bounds.Height;
-
-            var box = MessageBoxManager.GetMessageBoxCustom(
+            var aboutDialog = MessageBoxManager.GetMessageBoxCustom(
                 new MsBox.Avalonia.Dto.MessageBoxCustomParams
                 {
                     ButtonDefinitions = new List<ButtonDefinition>
                     {
-                        new ButtonDefinition { Name = "Закрыть справку", },
+                        new ButtonDefinition { Name = "Закрыть", }
                     },
-                    ContentTitle = "Справка",
-                    ContentMessage = helpText,
-                    Icon = Icon.None,
+                    ContentTitle =  "О программе",
+                    ContentMessage = $"## Dungeon Gallery\n\n" +
+                    $"*версия {_version}*\n\n" +
+                    $"**Dungeon Gallery** - это бесплатная программа для гибкой демонстрации изображений на втором экране.\n\n" +
+                    $"© Демиденко Н.О. (MinaSpero), 2025",
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                    CanResize = true,
-                    //MaxWidth = 600,
-                    //MaxHeight = height - 300,
                     SizeToContent = SizeToContent.WidthAndHeight,
-                    
+                    MaxWidth = 500,
+                    Icon = Icon.None,
                     Markdown = true,
                 });
-
-            await box.ShowAsPopupAsync(DGMainWindow);
+            await aboutDialog.ShowWindowDialogAsync(DGMainWindow);
+        }
+        public void HelpCommand()
+        {
+            var helpWindow = new HelpView();
+            helpWindow.Show();
         }
 
         // Работа с изображениями
@@ -534,7 +509,6 @@ namespace DnDGallery.ViewModels
             bool result = BgModel.RefreshList();
             if (!result || BgModel.BgImages.Count == 0)
             {
-                //Log = "Папка Backgrounds пуста или содержит неподходящие файлы";
                 BgModel.BgColorMode = true;
                 var box = MessageBoxManager.GetMessageBoxStandard("Папка с фоновыми изображениями пуста!", 
                     $"Папка с фоновыми изображениями пуста.\n" +
