@@ -54,7 +54,7 @@ namespace DungeonGallery.ViewModels
         public PanelSet DemPanelSet
         {
             get { return _demPanelSet; }
-            set { SetProperty(ref _demPanelSet, value);}
+            set { SetProperty(ref _demPanelSet, value); checkAllUsedImages(); }
         }
 
 
@@ -367,7 +367,7 @@ namespace DungeonGallery.ViewModels
         }
         public void DeleteScene()
         {
-            if (Scenes.Count > 1)
+            if (Scenes.Count > 0)
             {
                 Scenes.Remove(SelectedPanelSet);
                 checkAllUsedImages();
@@ -383,9 +383,12 @@ namespace DungeonGallery.ViewModels
             {
                 scene.IsActive = false;
             }
-            SelectedPanelSet.IsActive = true;
-            DemPanelSet = SelectedPanelSet;
-            _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet, BgModel);
+            if (SelectedPanelSet != null)
+            {
+                SelectedPanelSet.IsActive = true;
+                DemPanelSet = SelectedPanelSet;
+                _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet, BgModel);
+            }
         }
         public async Task OpenScene()
         {
@@ -558,6 +561,7 @@ namespace DungeonGallery.ViewModels
                 {
                     imageUses = imageUses || scene.IsImageUsed(image.Image);
                 }
+                imageUses = imageUses || DemPanelSet.IsImageUsed(image.Image);
                 image.IsUsed = imageUses;
             }
         }
