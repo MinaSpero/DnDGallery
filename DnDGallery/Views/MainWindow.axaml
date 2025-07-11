@@ -28,7 +28,7 @@
               DragDrop.DragOver="OnDragOverPanel"
               DragDrop.Drop="OnDropPanel">
         <Grid>
-          <Image Source="{Binding Image}"/>
+          <Image Source="{Binding Image}" ToolTip.Tip="{Binding Name}"/>
           <Button ToolTip.Tip="Убрать изображение" Command="{Binding DeleteImage}" VerticalAlignment="Top" HorizontalAlignment="Right" >
             <Button.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -102,6 +102,9 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Auto" 
                  ScrollViewer.AllowAutoHide="False" 
                  Height="150">
+          <ListBox.KeyBindings>
+            <KeyBinding Command="{Binding DeselectImage}" Gesture="Escape" />
+          </ListBox.KeyBindings>
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Orientation="Horizontal"/>
@@ -111,7 +114,7 @@
             <DataTemplate DataType="{x:Type model:ImageItem}">
               <Grid>
                 <Border BorderBrush="Goldenrod" BorderThickness="3" Margin="-10 -5" BoxShadow="0 0 5 2 GoldenRod" IsVisible="{Binding IsUsed}"/>
-                <Image Source="{Binding ImagePreview}" Width="100" Height="110"/>
+                <Image Source="{Binding ImagePreview}" Width="100" Height="110" ToolTip.Tip="{Binding Name}"/>
                 <Button ToolTip.Tip="Удалить изображение" Command="{Binding DeleteImage}" IsVisible="{Binding !IsUsed}" VerticalAlignment="Top" HorizontalAlignment="Right" Width="20" Height="20" Margin="-9 -3" Background="Transparent">
                   <PathIcon Height="15" Width="15" Foreground="Red" Data="{StaticResource dismiss_circle_regular}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Button>
@@ -128,7 +131,12 @@
             <PathIcon Height="20" Width="20" Foreground="Green" Data="{StaticResource play_regular}"/>
           </Button>
         </StackPanel>
-        <ListBox Grid.Row="1" ItemsSource="{Binding Scenes}" SelectedItem="{Binding SelectedPanelSet}" SelectionMode="AlwaysSelected" ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <ListBox Grid.Row="1" 
+                 ItemsSource="{Binding Scenes}" 
+                 SelectedItem="{Binding SelectedPanelSet}" 
+                 SelectionMode="AlwaysSelected" 
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 DoubleTapped="ListBox_DoubleTapped">
           <ListBox.Styles>
             <Style Selector="ListBoxItem">
               <Setter Property="Padding" Value="0" />
@@ -221,7 +229,7 @@
                                SelectionMode="AlwaysSelected"
                                ScrollViewer.VerticalScrollBarVisibility="Auto"
                                ScrollViewer.AllowAutoHide="False"
-                               MaxHeight="300">
+                               MaxHeight="250">
                         <ListBox.Styles>
                           <Style Selector="ListBoxItem">
                             <Setter Property="Padding" Value="0" />

@@ -17,7 +17,6 @@ namespace DungeonGallery.Views
             base.OnOpened(e);
             MainWindowViewModel vm = (MainWindowViewModel)DataContext;
             if (vm.DGMainWindow == null) vm.DGMainWindow = this;
-            //if (vm._mainWindow == null) vm._mainWindow = ((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow;
         }
 
 
@@ -79,9 +78,7 @@ namespace DungeonGallery.Views
                 border.DataContext is PanelItem targetPanel &&
                 sourcePanel != targetPanel)
             {
-                // Получи доступ к списку SelectedPanelSet.Panels
                 MainWindowViewModel vm = (MainWindowViewModel)DataContext;
-
                 var panels = vm.SelectedPanelSet.Panels;
 
                 int i1 = panels.IndexOf(sourcePanel);
@@ -96,5 +93,14 @@ namespace DungeonGallery.Views
             }
         }
 
+        private void ListBox_DoubleTapped(object? sender, TappedEventArgs e)
+        {
+            var source = e.Source;
+            if (source is Grid || source is TextBlock)
+            {
+                MainWindowViewModel vm = (MainWindowViewModel)DataContext;
+                vm.PlayScene();
+            }
+        }
     }
 }

@@ -2,7 +2,6 @@
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using DungeonGallery.Models;
-using DungeonGallery.Models;
 using MsBox.Avalonia;
 using MsBox.Avalonia.Models;
 using MsBox.Avalonia.Enums;
@@ -19,7 +18,7 @@ namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "0.6.2 (x86)";
+        private const string _version = "1.0 (x86)";
         public Window DGMainWindow;
 
         private Window _demonstrationWindow;
@@ -48,7 +47,6 @@ namespace DungeonGallery.ViewModels
         }
 
         private int _scenesCount;
-        //private string _bgImagesPath;
 
         private PanelSet _demPanelSet;
         public PanelSet DemPanelSet
@@ -121,13 +119,12 @@ namespace DungeonGallery.ViewModels
             ImageList = new ObservableCollection<ImageItem>();
 
             SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel, ImageDeletedFromPanel);
-            SelectedPanelSet.IsActive = true;
             SelectedPanelSet.DeletePanelSetEvent += DeleteSceneContextMenu;
 
             Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
             _scenesCount = 1;
 
-            DemPanelSet = SelectedPanelSet;
+            DemPanelSet = new PanelSet("Стартовая сцена", ImageAddedToPanel, ImageDeletedFromPanel);
 
             WebToggleChecked = false;
             WebUrl = string.Empty;
@@ -152,9 +149,8 @@ namespace DungeonGallery.ViewModels
             try
             {
                 Bitmap newImage = new Bitmap("DG demo.png");
-                //ImageList.Insert(0, newImage);
 
-                DemPanelSet.Panels[0].AddSingleImage(newImage);
+                DemPanelSet.Panels[0].AddSingleImage(newImage, "DG demo");
                 DemPanelSet.Panels[0].FullScreen = true;
 
                 Log = "Добро пожаловать в Dungeon Gallery!";
@@ -345,7 +341,6 @@ namespace DungeonGallery.ViewModels
             }
             
         }
-
         public void ImageToTheRight()
         {
             int curImageIndex = ImageList.IndexOf(SelectedImage);
@@ -354,6 +349,10 @@ namespace DungeonGallery.ViewModels
                 ImageList.Move(curImageIndex, curImageIndex + 1);
                 SelectedImage = ImageList[curImageIndex + 1];
             }
+        }
+        public void DeselectImage()
+        {
+            SelectedImage = null;
         }
 
         // Работа со сценами
@@ -545,8 +544,7 @@ namespace DungeonGallery.ViewModels
                 }
             }
 
-            ImageItem newImageItem = new ImageItem(bitmap);
-            newImageItem.Path = path;
+            ImageItem newImageItem = new ImageItem(bitmap, path);
             newImageItem.DeleteImageEvent += DeleteImage;
             ImageList.Insert(index, newImageItem);
             return true;

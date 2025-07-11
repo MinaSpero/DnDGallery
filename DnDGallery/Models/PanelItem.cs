@@ -77,15 +77,17 @@ namespace DungeonGallery.Models
         {
             Image = imageItem.Image;
             Path = imageItem.Path;
+            Name = imageItem.Name;
             Scale = 1.0;
             OffsetX = 0;
             OffsetY = 0;
             ImageAddedEvent?.Invoke(this, EventArgs.Empty);
             imageItem.IsUsed = true;
         }
-        public void AddSingleImage(Bitmap image)
+        public void AddSingleImage(Bitmap image, string name)
         {
             Image = image;
+            Name = name;
             ImageAddedEvent?.Invoke(this, EventArgs.Empty);
         }
 

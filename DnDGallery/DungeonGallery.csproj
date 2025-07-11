@@ -46,7 +46,7 @@
 
   <ItemGroup>
     <None Update="changelog.md">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
     <None Update="DG demo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -30,6 +30,13 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _path, value); }
         }
 
+        private string _name;
+        public string Name
+        {
+            get { return _name; }
+            set { SetProperty(ref _name, value); }
+        }
+
         private bool _isUsed;
         public bool IsUsed
         {
@@ -41,9 +48,12 @@ namespace DungeonGallery.Models
         public event EventHandler DeleteImageEvent;
         
 
-        public ImageItem(Bitmap image)
+        public ImageItem(Bitmap image, string path)
         {
             Image = image;
+            Path = path;
+            if (SaveHelper.PathIsUri(Path)) Name = "🌐";
+            else Name = System.IO.Path.GetFileNameWithoutExtension(Path);
 
             // создаем миниатюру для превью, чтобы не перегружать интерфейс
             int wPreview = 100;
