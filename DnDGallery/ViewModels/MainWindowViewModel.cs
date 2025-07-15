@@ -13,12 +13,16 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text.Json;
 using Path = System.IO.Path;
+using System.Diagnostics;
 
 namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "1.0 (x86)";
+        private const string _version = "1.0.1 (x86)";
+        private const string _logFilePath = "log.txt";
+        private const long _maxLogSize = 1 * 1024 * 1024;
+
         public Window DGMainWindow;
 
         private Window _demonstrationWindow;
@@ -116,6 +120,16 @@ namespace DungeonGallery.ViewModels
 
         public MainWindowViewModel()
         {
+            // подготовка логгера
+            if (File.Exists(_logFilePath))
+            {
+                var fileInfo = new FileInfo(_logFilePath);
+                if (fileInfo.Length > _maxLogSize)
+                {
+                    File.WriteAllText(_logFilePath, string.Empty); // Очистка файла
+                }
+            }
+
             ImageList = new ObservableCollection<ImageItem>();
 
             SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel, ImageDeletedFromPanel);
@@ -159,6 +173,7 @@ namespace DungeonGallery.ViewModels
             catch (Exception ex) 
             {
                 Log = ex.Message;
+                writeToLogFile(ex.Message);
             }
 
         }
@@ -211,10 +226,10 @@ namespace DungeonGallery.ViewModels
                     bool res = newImageItem(newImage, i, file.TryGetLocalPath());
                     if (res) i++;
                 }
-                catch (Exception ex) { error++; }
+                catch (Exception ex) { error++; writeToLogFile(ex.Message); }
             }
             Log = $"Добавлено изображений: {i}.";
-            if (error != 0) Log += $"Не удалось открыть файлов: {error}.";
+            if (error != 0) Log += $" Не удалось открыть файлов: {error}.";
         }
         public void DragImages(IEnumerable<string> items)
         {
@@ -228,10 +243,10 @@ namespace DungeonGallery.ViewModels
                     bool res = newImageItem(newImage, i, item);
                     if (res) i++;
                 }
-                catch (Exception ex) { error++; }
+                catch (Exception ex) { error++; writeToLogFile(ex.Message); }
             }
             Log = $"Вставлено изображений: {i}.";
-            if (error != 0) Log += $"Не удалось открыть файлов: {error}.";
+            if (error != 0) Log += $" Не удалось открыть файлов: {error}.";
         }
         public async Task CopyFromWeb()
         {
@@ -252,10 +267,12 @@ namespace DungeonGallery.ViewModels
                 catch (HttpRequestException ex)
                 {
                     errorMessage = $"При подключении произошла ошибка:\n\n{ex.Message}";
+                    writeToLogFile(ex.Message);
                 }
                 catch (Exception ex)
                 {
                     errorMessage = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.\n\n{ex.Message}";
+                    writeToLogFile(ex.Message);
                 }
 
                 if (errorMessage != "")
@@ -440,7 +457,7 @@ namespace DungeonGallery.ViewModels
                                     imageIsNew = newImageItem(newImage, 0, saveItem.PanelPaths[i]);
                                     imgLoaded++;
                                 }
-                                catch (Exception ex) { imgLoadError++; continue; }
+                                catch (Exception ex) { imgLoadError++; writeToLogFile(ex.Message); continue; }
                             }
                             else
                             {
@@ -460,7 +477,7 @@ namespace DungeonGallery.ViewModels
                                     imageIsNew = imageIsNew = newImageItem(newImage, 0, path);
                                     imgOpened++;
                                 }
-                                catch (Exception ex) { imgOpenError++; continue; }
+                                catch (Exception ex) { imgOpenError++; writeToLogFile(ex.Message); continue; }
                             }
                             if (imageIsNew) { newScene.Panels[i].AddSingleImage(ImageList[0]); }
                             else { newScene.Panels[i].AddSingleImage(SelectedImage); }
@@ -469,7 +486,8 @@ namespace DungeonGallery.ViewModels
                     else continue;
                 }
                 catch (Exception ex) 
-                { 
+                {
+                    writeToLogFile(ex.Message);
                     continue; 
                 }
 
@@ -564,6 +582,21 @@ namespace DungeonGallery.ViewModels
             }
         }
 
-
+        private void writeToLogFile(string message)
+        {
+            try
+            {
+                // Добавление строки в конец
+                using (var writer = File.AppendText(_logFilePath))
+                {
+                    writer.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                // Можно логировать в другое место или игнорировать
+                Trace.WriteLine("Ошибка при записи в лог: " + ex.Message);
+            }
+        }
     }
 }
