@@ -9,6 +9,7 @@ namespace DungeonGallery.Models
     {
         private Bitmap? _image;
         private bool _fullStreen;
+        private bool _isVisible;
         private string _name;
         private string _path;
 
@@ -29,6 +30,14 @@ namespace DungeonGallery.Models
             { 
                 SetProperty(ref _fullStreen, value);
                 FullScreenEvent?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        public bool IsVisible
+        {
+            get { return _isVisible; }
+            set
+            {
+                SetProperty(ref _isVisible, value);
             }
         }
         public string Name 
@@ -70,6 +79,7 @@ namespace DungeonGallery.Models
             Scale = 1.0;
             OffsetX = 0;
             OffsetY = 0;
+            IsVisible = true;
         }
 
         [RelayCommand]

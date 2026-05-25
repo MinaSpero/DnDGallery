@@ -13,7 +13,7 @@ public partial class DemonstrationView : Window
     }
 
 
-void Image_PointerWheelChanged(object sender, PointerWheelEventArgs args)
+    void Image_PointerWheelChanged(object sender, PointerWheelEventArgs args)
     {
         var position = args.GetPosition((Image)sender);
 

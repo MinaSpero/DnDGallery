@@ -86,7 +86,8 @@ namespace DungeonGallery.Models
                 FSPanel = (PanelItem)sender;
                 foreach (var panel in Panels)
                 {
-                    if ((PanelItem)sender != panel) panel.FullScreen = false;
+                    if ((PanelItem)sender == panel) panel.IsVisible = true;
+                    else panel.FullScreen = false;
                 }
                 FullScreenMode = true;
             }                 

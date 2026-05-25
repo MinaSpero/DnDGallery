@@ -51,6 +51,29 @@
             </ToggleButton.IsVisible>
             <PathIcon Height="40" Width="40" Foreground="White" Data="{StaticResource zoom_in_regular}"/>
           </ToggleButton>
+          <ToggleButton ToolTip.Tip="Скрыть изображение" IsChecked="{Binding !IsVisible}" VerticalAlignment="Top" HorizontalAlignment="Left" >
+            <ToggleButton.Styles>
+              <Style Selector="ToggleButton PathIcon">
+                <Setter Property="Data" Value="{StaticResource eye_show_regular}" />
+                <Setter Property="Height" Value="25" />
+                <Setter Property="Width" Value="25" />
+              </Style>
+              <Style Selector="ToggleButton:checked PathIcon">
+                <Setter Property="Data" Value="{StaticResource eye_hide_regular}" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Width" Value="40" />
+              </Style>
+            </ToggleButton.Styles>
+            <ToggleButton.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="Image"
+                         Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                <Binding Path="#ImageListBox.SelectedItem"
+                         Converter="{x:Static ObjectConverters.IsNull}"/>
+              </MultiBinding>
+            </ToggleButton.IsVisible>
+            <PathIcon Foreground="White"/>
+          </ToggleButton>
           <Button ToolTip.Tip="Добавить изображение в сцену" Command="{Binding AddSingleImage}" CommandParameter="{Binding #ImageListBox.SelectedItem}" IsVisible="{Binding #ImageListBox.SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" >
             <PathIcon Height="40" Width="40" Foreground="LightGreen" Data="{StaticResource add_circle_regular}"/>
           </Button>
