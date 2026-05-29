@@ -88,6 +88,8 @@ namespace DungeonGallery.Views
                 {
                     // Поменять местами
                     (panels[i1], panels[i2]) = (panels[i2], panels[i1]);
+                    sourcePanel.MovePanel(i1, i2);
+                    targetPanel.MovePanel(i2, i1);
                 }
                 
             }

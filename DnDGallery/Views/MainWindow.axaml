@@ -9,7 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/DG-icon.ico"
         Title="Dungeon Gallery"
-        MinWidth="600" MinHeight="500"
+        MinWidth="650" MinHeight="500"
         Width="900" Height="600">
 
   <!--<Design.DataContext>

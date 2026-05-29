@@ -1,5 +1,7 @@
-﻿using DungeonGallery.Models;
+﻿using Avalonia.Controls;
+using DungeonGallery.Models;
 using System;
+using System.Reflection;
 
 namespace DungeonGallery.ViewModels
 {
@@ -9,7 +11,19 @@ namespace DungeonGallery.ViewModels
         public PanelSet PanelSet
         {
             get { return _panelSet; }
-            set { SetProperty(ref _panelSet, value); }
+            set 
+            {
+                if (_panelSet == value)
+                    return;
+
+                if (_panelSet != null)
+                    _panelSet.FullScreenPanelSetEvent -= PanelSetFullScreenEvent;
+
+                SetProperty(ref _panelSet, value);
+
+                if (_panelSet != null)
+                    _panelSet.FullScreenPanelSetEvent += PanelSetFullScreenEvent;
+            }
         }
 
         private BackgroundModel _bgModel;
@@ -19,10 +33,15 @@ namespace DungeonGallery.ViewModels
             set { SetProperty(ref _bgModel, value); }
         }
 
+        public double ContainerWidth;
+        public double ContainerHeight;
+
         public DemonstrationViewModel(PanelSet panelSet, BackgroundModel bgModel)
         {
             PanelSet = panelSet;
             BgModel = bgModel;
+            ContainerWidth = 0;
+            ContainerHeight = 0;
         }
 
         public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight)
@@ -55,7 +74,7 @@ namespace DungeonGallery.ViewModels
                     double deltaY = (posY - PanelSet.FSPanel.OffsetY) * (PanelSet.FSPanel.Scale / oldScale - 1);
                     PanelSet.FSPanel.OffsetY -= deltaY;
 
-                    ClampOffsets(PanelSet.FSPanel, containerWidth, containerHeight);
+                    PanelSet.FSPanel.ClampOffsets(containerWidth, containerHeight);
                 }
 
             }
@@ -70,31 +89,37 @@ namespace DungeonGallery.ViewModels
                 PanelSet.FSPanel.OffsetX += deltaX * speed;
                 PanelSet.FSPanel.OffsetY += deltaY * speed;
 
-                ClampOffsets(PanelSet.FSPanel, containerWidth, containerHeight);
+                PanelSet.FSPanel.ClampOffsets(containerWidth, containerHeight);
             }
             
         }
 
-        private void ClampOffsets(PanelItem panel, double containerWidth, double containerHeight)
+        internal void PanelSetFullScreenEvent(object sender, EventArgs e)
         {
-            double imageWidth = panel.Image.PixelSize.Width;
-            double imageHeight = panel.Image.PixelSize.Height;
+            RefreshSize();
+        }
 
-            double fitScaleX = containerWidth / imageWidth;
-            double fitScaleY = containerHeight / imageHeight;
-            double fitScale = Math.Min(fitScaleX, fitScaleY);
+        public void RefreshSize()
+        {
+            foreach (var panel in PanelSet.Panels)
+            {
+                double newPanelContainerWidth = ContainerWidth;
+                double newPanelContainerHeight = ContainerHeight;
 
-            double totalScale = fitScale * panel.Scale;
-
-            double scaledWidth = imageWidth * totalScale;
-            double scaledHeight = imageHeight * totalScale;
-
-            double minOffsetX = Math.Min(0, containerWidth - scaledWidth);
-            double minOffsetY = Math.Min(0, containerHeight - scaledHeight);
-
-            PanelSet.FSPanel.OffsetX = Math.Clamp(panel.OffsetX, minOffsetX, 0);
-            PanelSet.FSPanel.OffsetY = Math.Clamp(panel.OffsetY, minOffsetY, 0);
-
+                if (!panel.FullScreen)
+                {
+                    if (PanelSet.Panels.IndexOf(panel) == 0)
+                    {
+                        newPanelContainerWidth /= 2;
+                    }
+                    else
+                    {
+                        newPanelContainerWidth /= 4;
+                        newPanelContainerHeight /= 2;
+                    }
+                }
+                panel.RecalculateOffsets(newPanelContainerWidth, newPanelContainerHeight);
+            }
         }
     }
 }

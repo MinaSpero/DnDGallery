@@ -66,6 +66,9 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _offsetY, value); }
         }
 
+        public double ContainerWidth;
+        public double ContainerHeight;
+
         public event EventHandler ImageAddedEvent;
         public event EventHandler FullScreenEvent;
         public event EventHandler ImageDeletedEvent;
@@ -80,6 +83,8 @@ namespace DungeonGallery.Models
             OffsetX = 0;
             OffsetY = 0;
             IsVisible = true;
+            ContainerWidth = 0;
+            ContainerHeight = 0;
         }
 
         [RelayCommand]
@@ -110,5 +115,96 @@ namespace DungeonGallery.Models
             ImageDeletedEvent?.Invoke(this, EventArgs.Empty);
         }
 
+        public void ClampOffsets(double containerWidth, double containerHeight)
+        {
+            double imageWidth = Image.PixelSize.Width;
+            double imageHeight = Image.PixelSize.Height;
+
+            double fitScaleX = containerWidth / imageWidth;
+            double fitScaleY = containerHeight / imageHeight;
+            double fitScale = Math.Min(fitScaleX, fitScaleY);
+
+            double totalScale = fitScale * Scale;
+
+            double scaledWidth = imageWidth * totalScale;
+            double scaledHeight = imageHeight * totalScale;
+
+            double minOffsetX = Math.Min(0, containerWidth - scaledWidth);
+            double minOffsetY = Math.Min(0, containerHeight - scaledHeight);
+
+            OffsetX = Math.Clamp(OffsetX, minOffsetX, 0);
+            OffsetY = Math.Clamp(OffsetY, minOffsetY, 0);
+
+        }
+
+        public void RecalculateOffsets(double newWidth, double newHeight)
+        {
+            if (Scale <= 1.0 ||
+                ContainerWidth <= 0 ||
+                ContainerHeight <= 0 ||
+                newWidth <= 0 ||
+                newHeight <= 0)
+            {
+                ContainerWidth = newWidth; 
+                ContainerHeight = newHeight;
+                return;
+            }
+
+            double imageWidth = Image.PixelSize.Width;
+            double imageHeight = Image.PixelSize.Height;
+
+            // Fit-scale
+            double oldFitScale = Math.Min(ContainerWidth / imageWidth, ContainerHeight / imageHeight);
+            double newFitScale = Math.Min(newWidth / imageWidth, newHeight / imageHeight);
+
+            double oldTotalScale = oldFitScale * Scale;
+            double newTotalScale = newFitScale * Scale;
+
+            // Размер изображения после fit+zoom
+            double oldScaledWidth = imageWidth * oldTotalScale;
+            double oldScaledHeight = imageHeight * oldTotalScale;
+
+            double newScaledWidth = imageWidth * newTotalScale;
+            double newScaledHeight = imageHeight * newTotalScale;
+
+            // Базовое центрирование изображения
+            double oldBaseX = (ContainerWidth - oldScaledWidth) / 2;
+            double oldBaseY = (ContainerHeight - oldScaledHeight) / 2;
+
+            double newBaseX = (newWidth - newScaledWidth) / 2;
+            double newBaseY = (newHeight - newScaledHeight) / 2;
+
+            // Какая точка изображения была в центре viewport
+            double imagePointX = (ContainerWidth / 2 - oldBaseX - OffsetX) / oldTotalScale;
+            double imagePointY = (ContainerHeight / 2 - oldBaseY - OffsetY) / oldTotalScale;
+
+            // Возвращаем её в центр нового viewport
+            OffsetX = newWidth / 2 - newBaseX - imagePointX * newTotalScale;
+            OffsetY = newHeight / 2 - newBaseY - imagePointY * newTotalScale;
+
+            ContainerWidth = newWidth;
+            ContainerHeight = newHeight;
+        }
+
+        public void MovePanel(int iFrom, int iTo)
+        {
+            if (!FullScreen)
+            {
+                if (iFrom == 0)
+                {
+                    double newWidth = ContainerWidth / 2;
+                    double newHeight = ContainerHeight / 2;
+
+                    RecalculateOffsets(newWidth, newHeight);
+                }
+                else if (iTo == 0)
+                {
+                    double newWidth = ContainerWidth * 2;
+                    double newHeight = ContainerHeight * 2;
+
+                    RecalculateOffsets(newWidth, newHeight);
+                }
+            }
+        }
     }
 }

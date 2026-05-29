@@ -45,4 +45,13 @@ public partial class DemonstrationView : Window
             vm.MoveImage(delta.X, delta.Y, (sender as Image).Bounds.Width, (sender as Image).Bounds.Height);
         }
     }
+
+    private void Grid_SizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var newSize = e.NewSize;
+        DemonstrationViewModel vm = (DemonstrationViewModel)DataContext;
+        vm.ContainerWidth = newSize.Width;
+        vm.ContainerHeight = newSize.Height;
+        vm.RefreshSize();
+    }
 }

@@ -19,7 +19,7 @@ namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "1.1.0 (x86)";
+        private const string _version = "1.2.0 (x86)";
         private const string _logFilePath = "log.txt";
         private const long _maxLogSize = 1 * 1024 * 1024;
 
@@ -403,7 +403,9 @@ namespace DungeonGallery.ViewModels
             {
                 SelectedPanelSet.IsActive = true;
                 DemPanelSet = SelectedPanelSet;
-                _demonstrationWindow.DataContext = new DemonstrationViewModel(DemPanelSet, BgModel);
+                var demVM = (DemonstrationViewModel)_demonstrationWindow.DataContext;
+                demVM.PanelSet = DemPanelSet;
+                demVM.RefreshSize();
             }
         }
         public async Task OpenScene()

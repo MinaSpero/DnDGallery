@@ -60,6 +60,7 @@ namespace DungeonGallery.Models
         }
 
         public event EventHandler DeletePanelSetEvent;
+        public event EventHandler FullScreenPanelSetEvent;
 
         public PanelSet(string name, EventHandler imageAddedEvent, EventHandler imageDeletedEvent) 
         {
@@ -86,18 +87,25 @@ namespace DungeonGallery.Models
                 FSPanel = (PanelItem)sender;
                 foreach (var panel in Panels)
                 {
-                    if ((PanelItem)sender == panel) panel.IsVisible = true;
-                    else panel.FullScreen = false;
+                    if ((PanelItem)sender == panel)
+                    {
+                        panel.IsVisible = true;
+                    }
+                    else
+                    {
+                        if (panel.FullScreen)
+                        {
+                            panel.FullScreen = false;
+                        }
+                    }
                 }
                 FullScreenMode = true;
             }                 
             else
             {
                 if ((PanelItem)sender == FSPanel) FullScreenMode = false;
-                FSPanel.Scale = 1.0;
-                FSPanel.OffsetX = 0;
-                FSPanel.OffsetY = 0;
             }
+            FullScreenPanelSetEvent?.Invoke(this, EventArgs.Empty);
         }
 
         public void ClearSet()
@@ -228,6 +236,6 @@ namespace DungeonGallery.Models
                 await success.ShowWindowDialogAsync(_mainWindow);
             }
         }
-
+  
     }
 }
