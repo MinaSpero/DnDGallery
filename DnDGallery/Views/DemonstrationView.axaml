@@ -20,7 +20,8 @@
                PointerMoved="Image_PointerMoved" 
                PointerPressed="Image_PointerPressed" 
                PointerReleased="Image_PointerReleased"
-               IsVisible="{Binding IsVisible}">
+               IsVisible="{Binding IsVisible}"
+               SizeChanged="Image_SizeChanged">
           <Image.RenderTransform>
             <TransformGroup>
               <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>

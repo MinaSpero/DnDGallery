@@ -19,16 +19,36 @@
   </Design.DataContext>-->
 
   <Window.DataTemplates>
+    <!-- Одна панель -->
     <DataTemplate DataType="{x:Type model:PanelItem}" >
       <Border BorderThickness="1" 
               BorderBrush="White"
               Background="Transparent"
               PointerPressed="OnDragStartPanel"
+              PointerWheelChanged="OnPointerWheelChanged"
               DragDrop.AllowDrop="True"
               DragDrop.DragOver="OnDragOverPanel"
               DragDrop.Drop="OnDropPanel">
-        <Grid>
-          <Image Source="{Binding Image}" ToolTip.Tip="{Binding Name}"/>
+        <Grid SizeChanged="Grid_SizeChanged">
+          <Image Source="{Binding Image}" Stretch="Uniform" SizeChanged="Image_SizeChanged" ToolTip.Tip="{Binding Name}"/>
+          <Canvas IsHitTestVisible="False">
+            <Border
+                BorderBrush="Red"
+                BorderThickness="2"
+                Background="#22FF0000"
+                Width="{Binding ViewportWidth}"
+                Height="{Binding ViewportHeight}"
+                Canvas.Left="{Binding ViewportX}"
+                Canvas.Top="{Binding ViewportY}">
+              <Border.IsVisible>
+                <Binding Path="Scale" Converter="{x:Static ObjectConverters.NotEqual}">
+                  <Binding.ConverterParameter>
+                    <x:Double>1.0</x:Double>
+                  </Binding.ConverterParameter>
+                </Binding>
+              </Border.IsVisible>
+            </Border>
+          </Canvas>
           <Button ToolTip.Tip="Убрать изображение" Command="{Binding DeleteImage}" VerticalAlignment="Top" HorizontalAlignment="Right" >
             <Button.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -51,6 +71,27 @@
             </ToggleButton.IsVisible>
             <PathIcon Height="40" Width="40" Foreground="White" Data="{StaticResource zoom_in_regular}"/>
           </ToggleButton>
+          <Button ToolTip.Tip="Сбросить масштаб"
+                  Content="{Binding Scale, StringFormat='{}{0:P0}'}"
+                  Foreground="White" FontSize="10"
+                  VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                  Command="{Binding ResetZoom}">
+            <Button.IsVisible>
+              <Binding Path="Scale" Converter="{x:Static ObjectConverters.NotEqual}">
+                <Binding.ConverterParameter>
+                  <x:Double>1.0</x:Double>
+                </Binding.ConverterParameter>
+              </Binding>
+            </Button.IsVisible>
+            <Button.Styles>
+              <Style Selector="Button:pointerover /template/ ContentPresenter">
+                <Setter Property="Foreground" Value="White" />
+              </Style>
+              <Style Selector="Button:pressed /template/ ContentPresenter">
+                <Setter Property="Foreground" Value="White" />
+              </Style>
+            </Button.Styles>
+          </Button>
           <ToggleButton ToolTip.Tip="Скрыть изображение" IsChecked="{Binding !IsVisible}" VerticalAlignment="Top" HorizontalAlignment="Left" >
             <ToggleButton.Styles>
               <Style Selector="ToggleButton PathIcon">
@@ -83,9 +124,11 @@
   </Window.DataTemplates>
   
   <DockPanel LastChildFill="True" Background="Gray">
+    <!-- Лог -->
     <Panel DockPanel.Dock="Bottom" Height="20" Background="DarkGray" >
       <TextBlock Text="{Binding Log}" Margin="2" Foreground="Black" VerticalAlignment="Center"/>
     </Panel>
+    <!-- Галерея -->
     <Border DockPanel.Dock="Bottom" Height="200" CornerRadius="5" Margin="5 0 5 5" Background="White" BoxShadow="0 0 5 0 Black">
       <StackPanel Orientation="Vertical">
         <Grid ColumnDefinitions="Auto, *, Auto, *, Auto">
@@ -147,6 +190,7 @@
         </ListBox>
       </StackPanel>
     </Border>
+    <!-- Сцены -->
     <Border DockPanel.Dock="Left" Width="200" CornerRadius="5" Margin="5" Background="White" BoxShadow="0 0 5 0 Black">
       <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="200" HorizontalAlignment="Center" >
         <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="5" HorizontalAlignment="Center" >
@@ -225,6 +269,7 @@
         </StackPanel>
       </Grid>
     </Border>
+    <!-- Панель инструментов -->
     <Border DockPanel.Dock="Right" Width="50" CornerRadius="5" Margin="5" Background="White" BoxShadow="0 0 5 0 Black">
       <Grid RowDefinitions="Auto, * Auto">
         <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Center" Margin="0 5" Spacing="5">
@@ -289,8 +334,9 @@
         </StackPanel>
       </Grid>
     </Border>
+    <!-- Основное окно -->
     <Border BorderThickness="1" Margin="0 5" Background="#202020" BoxShadow="0 0 5 0 Black">
-      <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *">
+      <Grid RowDefinitions="*, *" ColumnDefinitions="*, 2*, *" >
         <ContentControl Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Content="{Binding SelectedPanelSet.Panels[0]}"/>
         <ContentControl Grid.Row="0" Grid.Column="0" Content="{Binding SelectedPanelSet.Panels[1]}"/>
         <ContentControl Grid.Row="0" Grid.Column="2" Content="{Binding SelectedPanelSet.Panels[2]}"/>

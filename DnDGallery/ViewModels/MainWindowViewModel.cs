@@ -19,13 +19,13 @@ namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "1.2.0 (x86)";
+        private const string _version = "1.3.0 (x86)";
         private const string _logFilePath = "log.txt";
         private const long _maxLogSize = 1 * 1024 * 1024;
 
         public Window DGMainWindow;
 
-        private Window _demonstrationWindow;
+        public Window DemonstrationWindow;
         private bool _demWindowFullScreen;
         public bool DemWindowFullScreen
         {
@@ -33,19 +33,19 @@ namespace DungeonGallery.ViewModels
             set 
             { 
                 SetProperty(ref _demWindowFullScreen, value);
-                if (!_demonstrationWindow.IsVisible)
+                if (!DemonstrationWindow.IsVisible)
                 {
-                    _demonstrationWindow = new DemonstrationView
+                    DemonstrationWindow = new DemonstrationView
                     {
                         DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
                     };
-                    _demonstrationWindow.Show();
+                    DemonstrationWindow.Show();
                     DemWindowFullScreen = false;
                 }
                 else
                 {
-                    if (value) _demonstrationWindow.WindowState = WindowState.FullScreen;
-                    else _demonstrationWindow.WindowState = WindowState.Normal;
+                    if (value) DemonstrationWindow.WindowState = WindowState.FullScreen;
+                    else DemonstrationWindow.WindowState = WindowState.Normal;
                 }
             }
         }
@@ -147,11 +147,11 @@ namespace DungeonGallery.ViewModels
 
             Log = "";
 
-            _demonstrationWindow = new DemonstrationView
+            DemonstrationWindow = new DemonstrationView
             {
                 DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
             };
-            _demonstrationWindow.Show();
+            DemonstrationWindow.Show();
             DemWindowFullScreen = false;
 
             DemoScript();
@@ -403,7 +403,7 @@ namespace DungeonGallery.ViewModels
             {
                 SelectedPanelSet.IsActive = true;
                 DemPanelSet = SelectedPanelSet;
-                var demVM = (DemonstrationViewModel)_demonstrationWindow.DataContext;
+                var demVM = (DemonstrationViewModel)DemonstrationWindow.DataContext;
                 demVM.PanelSet = DemPanelSet;
                 demVM.RefreshSize();
             }

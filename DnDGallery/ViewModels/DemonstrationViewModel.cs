@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using DungeonGallery.Models;
 using System;
+using System.Diagnostics;
 using System.Reflection;
 
 namespace DungeonGallery.ViewModels
@@ -23,6 +24,7 @@ namespace DungeonGallery.ViewModels
 
                 if (_panelSet != null)
                     _panelSet.FullScreenPanelSetEvent += PanelSetFullScreenEvent;
+
             }
         }
 
@@ -44,52 +46,47 @@ namespace DungeonGallery.ViewModels
             ContainerHeight = 0;
         }
 
-        public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight)
+        public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight, PanelItem panel)
         {
+            const double zoomFactor = 1.1;
+            // Старый масштаб
+            double oldScale = panel.Scale;
 
-            if (PanelSet.FullScreenMode)
+            // Обновление масштаба
+            if (delta > 0)
+                panel.Scale *= zoomFactor;
+            else
+                panel.Scale /= zoomFactor;
+
+            if (panel.Scale < 1.0)
             {
-                const double zoomFactor = 1.1;
-                // Старый масштаб
-                double oldScale = PanelSet.FSPanel.Scale;
+                panel.Scale = 1.0;
+                panel.OffsetX = 0;
+                panel.OffsetY = 0;
+            }
+            else
+            {
+                // Корректировка смещения, чтобы масштабировалось в точку курсора
+                double deltaX = (posX - panel.OffsetX) * (panel.Scale / oldScale - 1);
+                panel.OffsetX -= deltaX;
 
-                // Обновление масштаба
-                if (delta > 0)
-                    PanelSet.FSPanel.Scale *= zoomFactor;
-                else
-                    PanelSet.FSPanel.Scale /= zoomFactor;
+                double deltaY = (posY - panel.OffsetY) * (panel.Scale / oldScale - 1);
+                panel.OffsetY -= deltaY;
 
-                if (PanelSet.FSPanel.Scale < 1.0)
-                {
-                    PanelSet.FSPanel.Scale = 1.0;
-                    PanelSet.FSPanel.OffsetX = 0;
-                    PanelSet.FSPanel.OffsetY = 0;
-                }
-                else
-                {
-                    // Корректировка смещения, чтобы масштабировалось в точку курсора
-                    double deltaX = (posX - PanelSet.FSPanel.OffsetX) * (PanelSet.FSPanel.Scale / oldScale - 1);
-                    PanelSet.FSPanel.OffsetX -= deltaX;
-
-                    double deltaY = (posY - PanelSet.FSPanel.OffsetY) * (PanelSet.FSPanel.Scale / oldScale - 1);
-                    PanelSet.FSPanel.OffsetY -= deltaY;
-
-                    PanelSet.FSPanel.ClampOffsets(containerWidth, containerHeight);
-                }
-
+                panel.ClampOffsets(containerWidth, containerHeight);
             }
         }
 
-        public void MoveImage(double deltaX, double deltaY, double containerWidth, double containerHeight)
+        public void MoveImage(double deltaX, double deltaY, double containerWidth, double containerHeight, PanelItem panel)
         {
-            if (PanelSet.FullScreenMode && PanelSet.FSPanel.Scale > 1.0)
+            if (panel.Scale > 1.0)
             {
-                double speed = 1.0 + (PanelSet.FSPanel.Scale - 1.0) * 0.6;
+                double speed = 1.0 + (panel.Scale - 1.0) * 0.6;
 
-                PanelSet.FSPanel.OffsetX += deltaX * speed;
-                PanelSet.FSPanel.OffsetY += deltaY * speed;
+                panel.OffsetX += deltaX * speed;
+                panel.OffsetY += deltaY * speed;
 
-                PanelSet.FSPanel.ClampOffsets(containerWidth, containerHeight);
+                panel.ClampOffsets(containerWidth, containerHeight);
             }
             
         }
