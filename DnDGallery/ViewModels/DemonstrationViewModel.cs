@@ -46,37 +46,6 @@ namespace DungeonGallery.ViewModels
             ContainerHeight = 0;
         }
 
-        public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight, PanelItem panel)
-        {
-            const double zoomFactor = 1.1;
-            // Старый масштаб
-            double oldScale = panel.Scale;
-
-            // Обновление масштаба
-            if (delta > 0)
-                panel.Scale *= zoomFactor;
-            else
-                panel.Scale /= zoomFactor;
-
-            if (panel.Scale < 1.0)
-            {
-                panel.Scale = 1.0;
-                panel.OffsetX = 0;
-                panel.OffsetY = 0;
-            }
-            else
-            {
-                // Корректировка смещения, чтобы масштабировалось в точку курсора
-                double deltaX = (posX - panel.OffsetX) * (panel.Scale / oldScale - 1);
-                panel.OffsetX -= deltaX;
-
-                double deltaY = (posY - panel.OffsetY) * (panel.Scale / oldScale - 1);
-                panel.OffsetY -= deltaY;
-
-                panel.ClampOffsets(containerWidth, containerHeight);
-            }
-        }
-
         public void MoveImage(double deltaX, double deltaY, double containerWidth, double containerHeight, PanelItem panel)
         {
             if (panel.Scale > 1.0)
@@ -93,30 +62,7 @@ namespace DungeonGallery.ViewModels
 
         internal void PanelSetFullScreenEvent(object sender, EventArgs e)
         {
-            RefreshSize();
-        }
-
-        public void RefreshSize()
-        {
-            foreach (var panel in PanelSet.Panels)
-            {
-                double newPanelContainerWidth = ContainerWidth;
-                double newPanelContainerHeight = ContainerHeight;
-
-                if (!panel.FullScreen)
-                {
-                    if (PanelSet.Panels.IndexOf(panel) == 0)
-                    {
-                        newPanelContainerWidth /= 2;
-                    }
-                    else
-                    {
-                        newPanelContainerWidth /= 4;
-                        newPanelContainerHeight /= 2;
-                    }
-                }
-                panel.RecalculateOffsets(newPanelContainerWidth, newPanelContainerHeight);
-            }
+            PanelSet.RefreshSetSizes(ContainerWidth, ContainerHeight);
         }
     }
 }

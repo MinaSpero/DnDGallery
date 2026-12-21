@@ -28,7 +28,7 @@ namespace DungeonGallery.Views
                     continue;
 
                 panel.MainBoundsWidth = image.Bounds.Width;
-                panel.ContainerHeight = image.Bounds.Height;
+                panel.MainBoundsHeight = image.Bounds.Height;
             }
         }
 
@@ -58,19 +58,6 @@ namespace DungeonGallery.Views
         }
 
         // Drag & Drop панелей
-
-        private object? draggedData;
-
-        private async void OnDragStartPanel(object? sender, PointerPressedEventArgs e)
-        {
-            if (sender is Border border && border.DataContext is PanelItem panel)
-            {
-                draggedData = panel;
-                var data = new DataObject();
-                data.Set("panelItem", draggedData);
-                await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
-            }
-        }
 
         private void OnDragOverPanel(object? sender, DragEventArgs e)
         {
@@ -103,8 +90,14 @@ namespace DungeonGallery.Views
                     (panels[i1], panels[i2]) = (panels[i2], panels[i1]);
                     sourcePanel.MovePanel(i1, i2);
                     targetPanel.MovePanel(i2, i1);
+
+                    UpdateMainBoundsPosition(this.GetVisualDescendants()
+                             .OfType<Image>()
+                             .FirstOrDefault(x => x.DataContext == sourcePanel));
+                    UpdateMainBoundsPosition(this.GetVisualDescendants()
+                             .OfType<Image>()
+                             .FirstOrDefault(x => x.DataContext == targetPanel));
                 }
-                
             }
         }
 
@@ -116,6 +109,105 @@ namespace DungeonGallery.Views
                 MainWindowViewModel vm = (MainWindowViewModel)DataContext;
                 vm.PlayScene();
             }
+        }
+
+        // Смещение зуммированного изображения в точку
+        private Point _pointerStartPosition;
+        private PanelItem? _pressedPanel;
+        private bool _isDragging;
+
+        private const double DragThreshold = 5;
+
+        private void OnPanelPointerPressed(object? sender, PointerPressedEventArgs args)
+        {
+            if (sender is not Border border ||
+                border.DataContext is not PanelItem panel)
+                return;
+
+            if (!args.GetCurrentPoint(border).Properties.IsLeftButtonPressed)
+                return;
+
+            var image = border.GetVisualDescendants()
+                              .OfType<Image>()
+                              .FirstOrDefault();
+
+            if (image?.Source == null)
+                return;
+
+
+            _pressedPanel = panel;
+            _pointerStartPosition = args.GetPosition(image);
+            _isDragging = false;
+        }
+
+        private async void OnPanelPointerMoved(object? sender, PointerEventArgs args)
+        {
+            if (_pressedPanel == null || _isDragging)
+                return;
+
+            if (!args.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+                return;
+
+            if (sender is not Border border ||
+                border.DataContext is not PanelItem panel)
+                return;
+
+            if (_pressedPanel != panel)
+                return;
+
+            var image = border.GetVisualDescendants()
+                              .OfType<Image>()
+                              .FirstOrDefault();
+
+            Point currentPosition = args.GetPosition(image);
+
+            double dx = currentPosition.X - _pointerStartPosition.X;
+            double dy = currentPosition.Y - _pointerStartPosition.Y;
+
+            if (dx * dx + dy * dy < DragThreshold * DragThreshold)
+                return;
+
+            _isDragging = true;
+
+            var data = new DataObject();
+            data.Set("panelItem", _pressedPanel);
+
+            await DragDrop.DoDragDrop(args, data, DragDropEffects.Move);
+
+            _pressedPanel = null;
+            _isDragging = false;
+        }
+
+        private void OnPanelPointerReleased(object? sender, PointerReleasedEventArgs e)
+        {
+            if (_pressedPanel == null)
+                return;
+
+            if (!_isDragging)
+            {
+                if (sender is not Border border ||
+                    border.DataContext is not PanelItem panel)
+                    return;
+                var image = border.GetVisualDescendants()
+                              .OfType<Image>()
+                              .FirstOrDefault();
+                if (image?.Source == null)
+                    return;
+
+                var position = e.GetPosition(image);
+
+                // Получаем координаты в демонстрационном изображении
+                Point? demoPosition = GetImagePosition(image, panel, position);
+
+                if (demoPosition == null)
+                    return;
+
+                // Центрируем Viewport
+                panel.CenterViewport(demoPosition.Value.X, demoPosition.Value.Y);
+
+            }
+
+            _pressedPanel = null;
         }
 
         // Zoom
@@ -132,91 +224,35 @@ namespace DungeonGallery.Views
             if (image?.Source == null)
                 return;
 
+            // Получаем координаты курсора относительно Image
             var position = args.GetPosition(image);
 
-            double sourceWidth = image.Source.Size.Width;
-            double sourceHeight = image.Source.Size.Height;
+            // Обновляем размеры основного изображения
+            panel.MainBoundsWidth = image.Bounds.Width;
+            panel.MainBoundsHeight = image.Bounds.Height;
 
-            if (sourceWidth <= 0 || sourceHeight <= 0)
+            // Переводим координаты курсора в систему демонстрационного Image
+            Point? imagePosition = GetImagePosition(
+                image,
+                panel,
+                position);
+
+            if (imagePosition == null)
                 return;
 
-            // 1. Вычисляем точку на исходном изображении
-            double mainScale = Math.Min(
-                image.Bounds.Width / sourceWidth,
-                image.Bounds.Height / sourceHeight);
-
-            double mainWidth = sourceWidth * mainScale;
-            double mainHeight = sourceHeight * mainScale;
-
-            double mainOffsetX = (image.Bounds.Width - mainWidth) / 2;
-            double mainOffsetY = (image.Bounds.Height - mainHeight) / 2;
-
-            double relativeX = (position.X - mainOffsetX) / mainWidth;
-            double relativeY = (position.Y - mainOffsetY) / mainHeight;
-
-            if (relativeX < 0 || relativeY < 0 ||
-                relativeX > 1 || relativeY > 1)
-                return;
-
-            // 2. Получаем панель демонстрационного окна
-            var vm = (MainWindowViewModel)DataContext;
-            var demVM = (DemonstrationViewModel)vm.DemonstrationWindow.DataContext;
-
-            int i = demVM.PanelSet.Panels.IndexOf(panel);
-            if (i < 0)
-                return;
-
-            var demoPanel = demVM.PanelSet.Panels[i];
-
-            demoPanel.MainBoundsWidth = image.Bounds.Width;
-            demoPanel.MainBoundsHeight = image.Bounds.Height;
-
-            // 3. Рассчитываем размеры изображения в демонстрационном Image
-            double demoScale = Math.Min(
-                demoPanel.DemBoundsWidth / sourceWidth,
-                demoPanel.DemBoundsHeight / sourceHeight);
-
-            double demoWidth = sourceWidth * demoScale;
-            double demoHeight = sourceHeight * demoScale;
-
-            // Поля Stretch="Uniform"
-            double demoPaddingX = (demoPanel.DemBoundsWidth - demoWidth) / 2;
-            double demoPaddingY = (demoPanel.DemBoundsHeight - demoHeight) / 2;
-
-            // 4. Переводим точку в координаты демонстрационного Image
-            double targetX = demoPaddingX + relativeX * demoWidth;
-            double targetY = demoPaddingY + relativeY * demoHeight;
-
-            // 5. Масштабируем относительно найденной точки
-            demVM.ZoomImage(
+            // Масштабируем относительно точки курсора
+            panel.ZoomImage(
                 args.Delta.Y,
-                targetX,
-                targetY,
-                demoPanel.DemBoundsWidth,
-                demoPanel.DemBoundsHeight,
-                demoPanel);
+                imagePosition.Value.X,
+                imagePosition.Value.Y,
+                panel.DemBoundsWidth,
+                panel.DemBoundsHeight);
         }
 
         private void Image_SizeChanged(object? sender, SizeChangedEventArgs e)
         {
-            if (sender is not Image image || image.DataContext is not PanelItem panel)
-                return;
-
-            var vm = (MainWindowViewModel)DataContext;
-            var demVM = (DemonstrationViewModel) vm.DemonstrationWindow.DataContext;
-
-            int i = demVM.PanelSet.Panels.IndexOf(panel);
-
-            var grid = image.Parent as Grid;
-            var canvas = grid?.Children.OfType<Canvas>().FirstOrDefault();
-            var imagePosition = image.TranslatePoint(new Point(0, 0), canvas);
-
-            panel.MainBoundsWidth = image.Bounds.Width;
-            panel.MainBoundsHeight = image.Bounds.Height;
-            panel.MainImagePositionX = imagePosition?.X ?? 0;
-            panel.MainImagePositionY = imagePosition?.Y ?? 0;
-
-            panel.UpdateViewport();
+            if (sender is Image image)
+                UpdateMainBoundsPosition(image);
         }
 
         private void Grid_SizeChanged(object? sender, SizeChangedEventArgs e)
@@ -225,17 +261,74 @@ namespace DungeonGallery.Views
                 return;
 
             var image = grid.Children.OfType<Image>().FirstOrDefault();
-            var canvas = grid.Children.OfType<Canvas>().FirstOrDefault();
 
-            if (image?.DataContext is not PanelItem panel || canvas == null)
+            UpdateMainBoundsPosition(image);
+        }
+
+        private Point? GetImagePosition( Image image, PanelItem panel, Point position)
+        {
+            if (image.Source == null)
+                return null;
+
+            double sourceWidth = image.Source.Size.Width;
+            double sourceHeight = image.Source.Size.Height;
+
+            if (sourceWidth <= 0 || sourceHeight <= 0)
+                return null;
+
+            // Масштаб основного изображения
+            double mainScale = Math.Min(
+                image.Bounds.Width / sourceWidth,
+                image.Bounds.Height / sourceHeight);
+
+            double mainWidth = sourceWidth * mainScale;
+            double mainHeight = sourceHeight * mainScale;
+
+            double mainPaddingX = (image.Bounds.Width - mainWidth) / 2;
+            double mainPaddingY = (image.Bounds.Height - mainHeight) / 2;
+
+            // Относительные координаты исходного изображения
+            double relativeX = (position.X - mainPaddingX) / mainWidth;
+            double relativeY = (position.Y - mainPaddingY) / mainHeight;
+
+            if (relativeX < 0 || relativeY < 0 ||
+                relativeX > 1 || relativeY > 1)
+                return null;
+
+            // Масштаб демонстрационного изображения
+            double demoScale = Math.Min(
+                panel.DemBoundsWidth / sourceWidth,
+                panel.DemBoundsHeight / sourceHeight);
+
+            double demoWidth = sourceWidth * demoScale;
+            double demoHeight = sourceHeight * demoScale;
+
+            double demoPaddingX = (panel.DemBoundsWidth - demoWidth) / 2;
+            double demoPaddingY = (panel.DemBoundsHeight - demoHeight) / 2;
+
+            return new Point(
+                demoPaddingX + relativeX * demoWidth,
+                demoPaddingY + relativeY * demoHeight);
+        }
+
+        private void UpdateMainBoundsPosition(Image? image)
+        {
+            if (image == null || image.DataContext is not PanelItem panel)
+                return;
+
+            var grid = image.Parent as Grid;
+            var canvas = grid?.Children.OfType<Canvas>().FirstOrDefault();
+
+            if (canvas == null)
                 return;
 
             var imagePosition = image.TranslatePoint(new Point(0, 0), canvas);
 
             panel.MainBoundsWidth = image.Bounds.Width;
             panel.MainBoundsHeight = image.Bounds.Height;
-            panel.MainImagePositionX = imagePosition?.X ?? 0;
-            panel.MainImagePositionY = imagePosition?.Y ?? 0;
+
+            panel.PositionX = imagePosition?.X ?? 0;
+            panel.PositionY = imagePosition?.Y ?? 0;
 
             panel.UpdateViewport();
         }

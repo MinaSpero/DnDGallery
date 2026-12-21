@@ -100,12 +100,12 @@ namespace DungeonGallery.Models
             set { SetProperty(ref _viewportHeight, value); }
         }
 
-        public double ContainerWidth;
-        public double ContainerHeight;
+        public double DemContainerWidth;
+        public double DemContainerHeight;
         public double MainBoundsWidth;
         public double MainBoundsHeight;
-        public double MainImagePositionX;
-        public double MainImagePositionY;
+        public double PositionX;
+        public double PositionY;
         public double DemBoundsWidth;
         public double DemBoundsHeight;
 
@@ -121,16 +121,16 @@ namespace DungeonGallery.Models
             Path = "";
             ResetZoom();
             IsVisible = true;
-            ContainerWidth = 0;
-            ContainerHeight = 0;
+            DemContainerWidth = 0;
+            DemContainerHeight = 0;
             MainBoundsWidth = 0;
             MainBoundsHeight = 0;
             ViewportHeight = 0;
             ViewportWidth = 0;
             ViewportX = 0;
             ViewportY = 0;
-            MainImagePositionX = 0;
-            MainImagePositionY = 0;
+            PositionX = 0;
+            PositionY = 0;
         }
 
         [RelayCommand]
@@ -196,23 +196,26 @@ namespace DungeonGallery.Models
         public void RecalculateOffsets(double newWidth, double newHeight)
         {
             if (Scale <= 1.0 ||
-                ContainerWidth <= 0 ||
-                ContainerHeight <= 0 ||
+                DemContainerWidth <= 0 ||
+                DemContainerHeight <= 0 ||
                 newWidth <= 0 ||
                 newHeight <= 0)
             {
-                ContainerWidth = newWidth; 
-                ContainerHeight = newHeight;
+
+                DemContainerWidth = newWidth;
+                DemContainerHeight = newHeight;
+                SetDemBounds(newWidth, newHeight);
+
                 return;
             }
-
+            SetDemBounds(newWidth, newHeight);
             if (Image == null) return;
 
             double imageWidth = Image.PixelSize.Width;
             double imageHeight = Image.PixelSize.Height;
 
             // Fit-scale
-            double oldFitScale = Math.Min(ContainerWidth / imageWidth, ContainerHeight / imageHeight);
+            double oldFitScale = Math.Min(DemContainerWidth / imageWidth, DemContainerHeight / imageHeight);
             double newFitScale = Math.Min(newWidth / imageWidth, newHeight / imageHeight);
 
             double oldTotalScale = oldFitScale * Scale;
@@ -226,22 +229,22 @@ namespace DungeonGallery.Models
             double newScaledHeight = imageHeight * newTotalScale;
 
             // Базовое центрирование изображения
-            double oldBaseX = (ContainerWidth - oldScaledWidth) / 2;
-            double oldBaseY = (ContainerHeight - oldScaledHeight) / 2;
+            double oldBaseX = (DemContainerWidth - oldScaledWidth) / 2;
+            double oldBaseY = (DemContainerHeight - oldScaledHeight) / 2;
 
             double newBaseX = (newWidth - newScaledWidth) / 2;
             double newBaseY = (newHeight - newScaledHeight) / 2;
 
             // Какая точка изображения была в центре viewport
-            double imagePointX = (ContainerWidth / 2 - oldBaseX - OffsetX) / oldTotalScale;
-            double imagePointY = (ContainerHeight / 2 - oldBaseY - OffsetY) / oldTotalScale;
+            double imagePointX = (DemContainerWidth / 2 - oldBaseX - OffsetX) / oldTotalScale;
+            double imagePointY = (DemContainerHeight / 2 - oldBaseY - OffsetY) / oldTotalScale;
 
             // Возвращаем её в центр нового viewport
             OffsetX = newWidth / 2 - newBaseX - imagePointX * newTotalScale;
             OffsetY = newHeight / 2 - newBaseY - imagePointY * newTotalScale;
 
-            ContainerWidth = newWidth;
-            ContainerHeight = newHeight;
+            DemContainerWidth = newWidth;
+            DemContainerHeight = newHeight;
 
             UpdateViewport();
             
@@ -253,19 +256,66 @@ namespace DungeonGallery.Models
             {
                 if (iFrom == 0)
                 {
-                    double newWidth = ContainerWidth / 2;
-                    double newHeight = ContainerHeight / 2;
+                    double newWidth = DemContainerWidth / 2;
+                    double newHeight = DemContainerHeight / 2;
 
                     RecalculateOffsets(newWidth, newHeight);
                 }
                 else if (iTo == 0)
                 {
-                    double newWidth = ContainerWidth * 2;
-                    double newHeight = ContainerHeight * 2;
+                    double newWidth = DemContainerWidth * 2;
+                    double newHeight = DemContainerHeight * 2;
 
                     RecalculateOffsets(newWidth, newHeight);
                 }
             }
+        }
+        
+        public void ZoomImage(double delta, double posX, double posY, double containerWidth, double containerHeight)
+        {
+            const double zoomFactor = 1.1;
+            // Старый масштаб
+            double oldScale = Scale;
+
+            // Обновление масштаба
+            if (delta > 0)
+                Scale *= zoomFactor;
+            else if (delta < 0)
+                Scale /= zoomFactor;
+            else Scale = oldScale;
+
+            if (Scale < 1.0)
+            {
+                Scale = 1.0;
+                OffsetX = 0;
+                OffsetY = 0;
+            }
+            else
+            {
+                // Корректировка смещения, чтобы масштабировалось в точку курсора
+                double deltaX = (posX - OffsetX) * (Scale / oldScale - 1);
+                OffsetX -= deltaX;
+
+                double deltaY = (posY - OffsetY) * (Scale / oldScale - 1);
+                OffsetY -= deltaY;
+
+                ClampOffsets(containerWidth, containerHeight);
+            }
+        }
+
+        public void CenterViewport(double posX, double posY)
+        {
+            if (Scale <= 0 ||
+                DemBoundsWidth <= 0 ||
+                DemBoundsHeight <= 0)
+                return;
+
+            OffsetX = DemBoundsWidth / 2 - posX * Scale;
+            OffsetY = DemBoundsHeight / 2 - posY * Scale;
+
+            ClampOffsets(DemBoundsWidth, DemBoundsHeight);
+
+            UpdateViewport();
         }
 
         public void UpdateViewport()
@@ -273,7 +323,7 @@ namespace DungeonGallery.Models
             if (Image == null || Scale <= 0 ||
                 MainBoundsWidth <= 0 || MainBoundsHeight <= 0 ||
                 DemBoundsWidth <= 0 || DemBoundsHeight <= 0 ||
-                ContainerWidth <= 0 || ContainerHeight <= 0)
+                DemContainerWidth <= 0 || DemContainerHeight <= 0)
                 return;
 
             double sourceWidth = Image.PixelSize.Width;
@@ -300,15 +350,15 @@ namespace DungeonGallery.Models
             double demoPaddingY = (DemBoundsHeight - demoImageHeight) / 2;
 
             // Разница между центрами Image и области просмотра
-            double centerOffsetX = (DemBoundsWidth - ContainerWidth) / 2;
-            double centerOffsetY = (DemBoundsHeight - ContainerHeight) / 2;
+            double centerOffsetX = (DemBoundsWidth - DemContainerWidth) / 2;
+            double centerOffsetY = (DemBoundsHeight - DemContainerHeight) / 2;
 
             // Видимая область в координатах демонстрационного Image
             double visibleLeft = (centerOffsetX - OffsetX) / Scale;
             double visibleTop = (centerOffsetY - OffsetY) / Scale;
 
-            double visibleRight = (centerOffsetX + ContainerWidth - OffsetX) / Scale;
-            double visibleBottom = (centerOffsetY + ContainerHeight - OffsetY) / Scale;
+            double visibleRight = (centerOffsetX + DemContainerWidth - OffsetX) / Scale;
+            double visibleBottom = (centerOffsetY + DemContainerHeight - OffsetY) / Scale;
 
             // Пересечение viewport с областью изображения
             double left = Math.Max(visibleLeft, demoPaddingX);
@@ -331,11 +381,28 @@ namespace DungeonGallery.Models
             double sourceVisibleHeight = (bottom - top) / demoFit;
 
             // Переводим область в координаты основного Image
-            ViewportX = sourceLeft * mainFit + MainImagePositionX;
-            ViewportY = sourceTop * mainFit + MainImagePositionY;
+            ViewportX = sourceLeft * mainFit + PositionX;
+            ViewportY = sourceTop * mainFit + PositionY;
 
             ViewportWidth = sourceVisibleWidth * mainFit;
             ViewportHeight = sourceVisibleHeight * mainFit;
+        }
+
+        public void SetDemBounds(double width, double height)
+        {
+            if (Image == null) return;
+
+            double sourceWidth = Image.PixelSize.Width;
+            double sourceHeight = Image.PixelSize.Height;
+
+            if (sourceWidth <= 0 || sourceHeight <= 0) return;
+
+            double fitScale = Math.Min(
+                width / sourceWidth,
+                height / sourceHeight);
+
+            DemBoundsWidth = sourceWidth * fitScale;
+            DemBoundsHeight = sourceHeight * fitScale;
         }
     }
 }

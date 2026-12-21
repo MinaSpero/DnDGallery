@@ -3,23 +3,24 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using DungeonGallery.Models;
 using MsBox.Avalonia;
-using MsBox.Avalonia.Models;
 using MsBox.Avalonia.Enums;
+using MsBox.Avalonia.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
-using System.Threading.Tasks;
 using System.Text.Json;
+using System.Threading.Tasks;
+using System.Xml.Linq;
 using Path = System.IO.Path;
-using System.Diagnostics;
 
 namespace DungeonGallery.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
-        private const string _version = "1.3.0 (x86)";
+        private const string _version = "1.3.3 (x86)";
         private const string _logFilePath = "log.txt";
         private const long _maxLogSize = 1 * 1024 * 1024;
 
@@ -107,7 +108,18 @@ namespace DungeonGallery.ViewModels
         public PanelSet SelectedPanelSet
         {
             get { return _selectedPanelSet; }
-            set { SetProperty(ref _selectedPanelSet, value); }
+            set 
+            { 
+                SetProperty(ref _selectedPanelSet, value);
+                if (DemonstrationWindow != null)
+                {
+                    SelectedPanelSet.RefreshSetSizes(
+                        ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerWidth, 
+                        ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerHeight
+                        );
+                }
+
+            }
         }
 
         // Фоны
@@ -130,29 +142,28 @@ namespace DungeonGallery.ViewModels
                 }
             }
 
+            BgModel = new BackgroundModel();
             ImageList = new ObservableCollection<ImageItem>();
-
-            SelectedPanelSet = new PanelSet("Сцена 1", ImageAddedToPanel, ImageDeletedFromPanel);
-            SelectedPanelSet.DeletePanelSetEvent += DeleteSceneContextMenu;
-
-            Scenes = new ObservableCollection<PanelSet> { SelectedPanelSet };
-            _scenesCount = 1;
-
-            DemPanelSet = new PanelSet("Стартовая сцена", ImageAddedToPanel, ImageDeletedFromPanel);
+            Scenes = new ObservableCollection<PanelSet>();
+            _scenesCount = 0;
 
             WebToggleChecked = false;
             WebUrl = string.Empty;
-
-            BgModel = new BackgroundModel();
-
             Log = "";
 
+
+            
+            DemPanelSet = new PanelSet("Стартовая сцена", ImageAddedToPanel, ImageDeletedFromPanel);
             DemonstrationWindow = new DemonstrationView
             {
                 DataContext = new DemonstrationViewModel(DemPanelSet, BgModel)
             };
             DemonstrationWindow.Show();
             DemWindowFullScreen = false;
+
+
+            AddScene();
+            SelectedPanelSet = Scenes[0];
 
             DemoScript();
 
@@ -266,12 +277,12 @@ namespace DungeonGallery.ViewModels
                 }
                 catch (HttpRequestException ex)
                 {
-                    errorMessage = $"При подключении произошла ошибка:\n\n{ex.Message}";
+                    errorMessage = $"При подключении произошла ошибка.";
                     writeToLogFile(ex.Message);
                 }
                 catch (Exception ex)
                 {
-                    errorMessage = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.\n\n{ex.Message}";
+                    errorMessage = $"При попытке загрузить изображение произошла ошибка. Возможно, вставленная строка не является адресом изображения.";
                     writeToLogFile(ex.Message);
                 }
 
@@ -377,9 +388,7 @@ namespace DungeonGallery.ViewModels
         {
             _scenesCount++;
             string name = $"Сцена {_scenesCount}";
-            PanelSet newScene = new PanelSet(name, ImageAddedToPanel, ImageDeletedFromPanel);
-            newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
-            Scenes.Add(newScene);
+            newSceneItem(name);
         }
         public void DeleteScene()
         {
@@ -405,7 +414,7 @@ namespace DungeonGallery.ViewModels
                 DemPanelSet = SelectedPanelSet;
                 var demVM = (DemonstrationViewModel)DemonstrationWindow.DataContext;
                 demVM.PanelSet = DemPanelSet;
-                demVM.RefreshSize();
+                DemPanelSet.RefreshSetSizes(demVM.ContainerWidth, demVM.ContainerHeight);
             }
         }
         public async Task OpenScene()
@@ -439,9 +448,7 @@ namespace DungeonGallery.ViewModels
 
                     if (saveItem != null && saveItem.Name != null && saveItem.PanelPaths != null)
                     {
-                        PanelSet newScene = new PanelSet(saveItem.Name, ImageAddedToPanel, ImageDeletedFromPanel);
-                        newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
-                        Scenes.Add(newScene);
+                        PanelSet newScene = newSceneItem(saveItem.Name);
 
                         for (int i = 0; i < 5; i++)
                         {
@@ -539,6 +546,23 @@ namespace DungeonGallery.ViewModels
                     WindowStartupLocation.CenterScreen);
                 await box.ShowWindowDialogAsync(DGMainWindow);
             }
+            else
+            {
+                Log = $"Список фоновых изображений обновлен.";
+            }
+        }
+
+        public void OpenBgImagesFolderCommand()
+        {
+            string fullBgPath = Path.Combine(AppContext.BaseDirectory, BgModel.BgImagesPath);
+            if (Directory.Exists(fullBgPath))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = fullBgPath,
+                    UseShellExecute = true
+                });
+            }
         }
 
         // События
@@ -546,11 +570,29 @@ namespace DungeonGallery.ViewModels
         {
             SelectedImage = null;
             checkAllUsedImages();
+            if (DemonstrationWindow != null)
+            {
+                SelectedPanelSet.RefreshSetSizes(
+                            ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerWidth,
+                            ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerHeight
+                            );
+            }
         }
 
         public void ImageDeletedFromPanel(object sender, EventArgs e)
         {
             checkAllUsedImages();
+        }
+
+        public void PanelSetFullScreen(object sender, EventArgs e)
+        {
+            if (DemonstrationWindow != null)
+            {
+                SelectedPanelSet.RefreshSetSizes(
+                ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerWidth,
+                ((DemonstrationViewModel)DemonstrationWindow.DataContext).ContainerHeight
+                );
+            }
         }
 
         private bool newImageItem(Bitmap bitmap, int index, string path)
@@ -568,6 +610,16 @@ namespace DungeonGallery.ViewModels
             newImageItem.DeleteImageEvent += DeleteImage;
             ImageList.Insert(index, newImageItem);
             return true;
+        }
+
+        private PanelSet newSceneItem(string name)
+        {
+            PanelSet newScene = new PanelSet(name, ImageAddedToPanel, ImageDeletedFromPanel);
+            newScene.DeletePanelSetEvent += DeleteSceneContextMenu;
+            newScene.FullScreenPanelSetEvent += PanelSetFullScreen;
+            Scenes.Add(newScene);
+
+            return newScene;
         }
     
         private void checkAllUsedImages()

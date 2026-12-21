@@ -17,9 +17,7 @@ public partial class DemonstrationView : Window
     void Image_PointerWheelChanged(object sender, PointerWheelEventArgs args)
     {
         var position = args.GetPosition((Image)sender);
-
-        DemonstrationViewModel vm = (DemonstrationViewModel)DataContext;
-        vm.ZoomImage(args.Delta.Y, position.X, position.Y, (sender as Image).Bounds.Width, (sender as Image).Bounds.Height, (PanelItem)(sender as Image).DataContext);
+        ((PanelItem)(sender as Image).DataContext).ZoomImage(args.Delta.Y, position.X, position.Y, (sender as Image).Bounds.Width, (sender as Image).Bounds.Height);
     }
 
     private Point? _lastPointerPosition;
@@ -53,7 +51,7 @@ public partial class DemonstrationView : Window
         DemonstrationViewModel vm = (DemonstrationViewModel)DataContext;
         vm.ContainerWidth = newSize.Width;
         vm.ContainerHeight = newSize.Height;
-        vm.RefreshSize();
+        vm.PanelSet.RefreshSetSizes(vm.ContainerWidth, vm.ContainerHeight);
     }
 
     private void Image_SizeChanged(object? sender, SizeChangedEventArgs e)
@@ -61,7 +59,6 @@ public partial class DemonstrationView : Window
         if (sender is not Image image ||
             image.DataContext is not PanelItem panel)
             return;
-
         panel.DemBoundsWidth = image.Bounds.Width;
         panel.DemBoundsHeight = image.Bounds.Height;
 

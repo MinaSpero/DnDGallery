@@ -100,10 +100,15 @@ namespace DungeonGallery.Models
                     }
                 }
                 FullScreenMode = true;
-            }                 
+            }
             else
             {
-                if ((PanelItem)sender == FSPanel) FullScreenMode = false;
+                if ((PanelItem)sender == FSPanel)
+                {
+                    FullScreenMode = false;
+
+                }
+
             }
             FullScreenPanelSetEvent?.Invoke(this, EventArgs.Empty);
         }
@@ -236,6 +241,28 @@ namespace DungeonGallery.Models
                 await success.ShowWindowDialogAsync(_mainWindow);
             }
         }
-  
+ 
+        public void RefreshSetSizes(double containerWidth, double containerHeight)
+        {
+            foreach (var panel in Panels)
+            {
+                double newPanelContainerWidth = containerWidth;
+                double newPanelContainerHeight = containerHeight;
+
+                if (!panel.FullScreen)
+                {
+                    if (Panels.IndexOf(panel) == 0)
+                    {
+                        newPanelContainerWidth /= 2;
+                    }
+                    else
+                    {
+                        newPanelContainerWidth /= 4;
+                        newPanelContainerHeight /= 2;
+                    }
+                }
+                panel.RecalculateOffsets(newPanelContainerWidth, newPanelContainerHeight);
+            }
+        }
     }
 }
