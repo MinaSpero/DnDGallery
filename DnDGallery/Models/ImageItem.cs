@@ -51,9 +51,17 @@ namespace DungeonGallery.Models
         public ImageItem(Bitmap image, string path)
         {
             Image = image;
-            Path = path;
-            if (SaveHelper.PathIsUri(Path)) Name = "🌐";
-            else Name = System.IO.Path.GetFileNameWithoutExtension(Path);
+            if (path == "📋")
+            {
+                Path = "📋";
+                Name = "📋";
+            }
+            else
+            {
+                Path = path;
+                if (SaveHelper.PathIsUri(Path)) Name = "🌐";
+                else Name = System.IO.Path.GetFileNameWithoutExtension(Path);
+            }
 
             // создаем миниатюру для превью, чтобы не перегружать интерфейс
             int wPreview = 100;

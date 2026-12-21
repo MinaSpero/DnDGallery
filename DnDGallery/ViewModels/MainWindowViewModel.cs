@@ -302,7 +302,10 @@ namespace DungeonGallery.ViewModels
                 WebUrl = System.String.Empty;
             }
         }
-        
+        public void AddPastedImage(Bitmap image)
+        {
+            newImageItem(image, 0, "📋");
+        }
         public void DeleteImage(object sender, EventArgs e)
         {
             ImageItem item = (ImageItem)sender;
@@ -392,7 +395,7 @@ namespace DungeonGallery.ViewModels
         }
         public void DeleteScene()
         {
-            if (Scenes.Count > 0)
+            if (Scenes.Count > 1)
             {
                 Scenes.Remove(SelectedPanelSet);
                 checkAllUsedImages();
@@ -597,12 +600,15 @@ namespace DungeonGallery.ViewModels
 
         private bool newImageItem(Bitmap bitmap, int index, string path)
         {
-            foreach (var imageItem in ImageList)
+            if (path != "📋")
             {
-                if (imageItem.Path == path)
+                foreach (var imageItem in ImageList)
                 {
-                    SelectedImage = imageItem;
-                    return false;
+                    if (imageItem.Path == path)
+                    {
+                        SelectedImage = imageItem;
+                        return false;
+                    }
                 }
             }
 

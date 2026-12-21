@@ -6,7 +6,10 @@ using DungeonGallery.Models;
 using DungeonGallery.ViewModels;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using Avalonia.Input.Platform;
+using Avalonia.Media.Imaging;
 
 namespace DungeonGallery.Views
 {
@@ -32,6 +35,36 @@ namespace DungeonGallery.Views
             }
         }
 
+        private async void Window_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.V ||
+                !e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                return;
+
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null)
+                return;
+
+            // вывод форматов
+            var formats = await clipboard.GetFormatsAsync();
+            foreach (var format in formats)
+                Debug.WriteLine($"Format: {format}");
+
+            var data = await clipboard.GetDataAsync("PNG");
+
+            if (data is not byte[] bytes)
+                return;
+
+            using var stream = new MemoryStream(bytes);
+
+
+            if (DataContext is MainWindowViewModel vm)
+            {
+                vm.AddPastedImage(new Bitmap(stream));
+                e.Handled = true;
+            }
+
+        }
 
         // Drag & Drop файлов
         async void OnDropFiles(object? sender, DragEventArgs e)

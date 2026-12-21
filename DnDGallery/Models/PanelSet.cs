@@ -173,6 +173,9 @@ namespace DungeonGallery.Models
             if (file is not null)
             {
                 SaveItem saveItem = SaveHelper.CreateSaveData(this);
+                bool saveWeb = false;
+                bool saveClipboard = false;
+                bool needToSaveImages = false;
                 // Если обнаружены сетевые изображения
                 if (SaveHelper.SomePathAreUri(saveItem))
                 {
@@ -192,39 +195,72 @@ namespace DungeonGallery.Models
                             WindowStartupLocation = WindowStartupLocation.CenterScreen,
                             SizeToContent = SizeToContent.WidthAndHeight,
                         });
-                    var result = await question.ShowWindowDialogAsync(_mainWindow);
-                    if (result == "Локально")
-                    {
-                        var dir = await _mainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                    var resultWeb = await question.ShowWindowDialogAsync(_mainWindow);
+                    saveWeb = resultWeb == "Локально";
+                }
+                // Если обнаружены изображения, вставленные из буфера обмена
+                if (SaveHelper.SomePathArePasted(saveItem))
+                {
+                    var question = MessageBoxManager.GetMessageBoxCustom(
+                        new MsBox.Avalonia.Dto.MessageBoxCustomParams
                         {
-                            Title = "Выбрать каталог",
-                            AllowMultiple = false,
-                        });
-
-                        if (dir is not null)
-                        {
-                            int imagesToSave = 0;
-                            string fileDir = dir[0].TryGetLocalPath();
-                            
-
-                            for (int i = 0; i < 5; i++)
+                            ButtonDefinitions = new List<ButtonDefinition>
                             {
-                                if (SaveHelper.PathIsUri(Panels[i].Path))
-                                {
-                                    imagesToSave++;
-                                    string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
-                                    Panels[i].Image.Save(filename);
-                                    Panels[i].Path = filename;
-                                    saveItem.PanelPaths[i] = filename;
-                                }
-                            }
+                                new ButtonDefinition { Name = "Сохранить", },
+                                new ButtonDefinition { Name = "Не сохранять", }
+                            },
+                            ContentTitle = "Обнаружены изображения из буфера обмена",
+                            ContentMessage = "В сцене обнаружены изображения, вставленные из буфера обмена. Сохранить изображения локально?\n\n" +
+                                             "Сохранить - будет предложено выбрать путь для сохранения изображений.\n" +
+                                             "Не сохранять - изображения из буфера обмена не будут сохранены и не появятся в сцене при следующем открытии.",
+                            Icon = Icon.Question,
+                            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                            SizeToContent = SizeToContent.WidthAndHeight,
+                        });
+                    var resultClipborad = await question.ShowWindowDialogAsync(_mainWindow);
+                    saveClipboard = resultClipborad == "Сохранить";
+                }
+                if (saveWeb || saveClipboard)
+                {
+                    var dir = await _mainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                    {
+                        Title = "Выбрать каталог",
+                        AllowMultiple = false,
+                    });
 
-                            var successSaveToDir = MessageBoxManager.GetMessageBoxStandard(
-                                "Изображения сохранены",
-                                $"{imagesToSave} изображений из сети было успешно сохранено.",
-                                ButtonEnum.Ok);
-                            await successSaveToDir.ShowWindowDialogAsync(_mainWindow);
+                    if (dir is not null)
+                    {
+                        int imagesToSave = 0;
+                        string fileDir = dir[0].TryGetLocalPath();
+
+
+                        for (int i = 0; i < 5; i++)
+                        {
+                            if (SaveHelper.PathIsUri(Panels[i].Path) && saveWeb || SaveHelper.PathIsPasted(Panels[i].Path) && saveClipboard)
+                            {
+                                imagesToSave++;
+                                string filename = Path.Combine(fileDir, $"img{imagesToSave} ({DateTime.Now.ToString("dd-MM-yyyy HH-mm-ss")}).png");
+                                Panels[i].Image.Save(filename);
+                                Panels[i].Path = filename;
+                                Panels[i].Name = Path.GetFileNameWithoutExtension(filename);
+                                saveItem.PanelPaths[i] = filename;
+                            }
                         }
+
+                        var successSaveToDir = MessageBoxManager.GetMessageBoxStandard(
+                            "Изображения сохранены",
+                            $"{imagesToSave} изображений было успешно сохранено.",
+                            ButtonEnum.Ok);
+                        await successSaveToDir.ShowWindowDialogAsync(_mainWindow);
+                    }
+
+                }
+                // Чистим если что-то осталось
+                for (int i = 0; i < 5; i++)
+                {
+                    if (saveItem.PanelPaths[i] == "📋")
+                    {
+                        saveItem.PanelPaths[i] = "";
                     }
                 }
 

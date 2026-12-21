@@ -10,7 +10,8 @@
         Icon="/Assets/DG-icon.ico"
         Title="Dungeon Gallery"
         MinWidth="650" MinHeight="500"
-        Width="900" Height="600">
+        Width="900" Height="600"
+        KeyDown="Window_KeyDown">
 
   <!--<Design.DataContext>
     --><!-- This only sets the DataContext for the previewer in an IDE,

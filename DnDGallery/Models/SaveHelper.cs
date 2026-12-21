@@ -40,9 +40,26 @@ namespace DungeonGallery.Models
             return result;
         }
 
+        public static bool SomePathArePasted(SaveItem saveItem)
+        {
+            bool result = false;
+
+            foreach (var panel in saveItem.PanelPaths)
+            {
+                result = result || panel == "📋";
+            }
+
+            return result;
+        }
+
         public static bool PathIsUri(string path)
         {
             return Uri.IsWellFormedUriString(path, UriKind.Absolute);
+        }
+
+        public static bool PathIsPasted(string path)
+        {
+            return path == "📋";
         }
     }
 }
