@@ -19,6 +19,8 @@ DungeonGallery - это продвинутый просмотровщик изо
 
 ![Превью](https://sun9-47.vkuserphoto.ru/s/v1/ig2/uuHTO7_TZd54xQwPGRzUg6kIeAotV_YnyBO2MjOSunq6LYUjXuhHfKET4bOcjeYQk4YkDW7uhTVZtkzfB-2TD74Zw5zGFA.jpg?quality=95&as=32x22,48x33,72x49,108x73,160x108,240x163,360x244,480x325,540x366,640x433,720x488,1080x732,1280x867,1440x975,2560x1734&from=bu&u=klnnxFfsmbFdPqP3JrvZf3rhLAC6ilmZZ2XoLI5rPGI&cs=1280x0)
 
+![Интерфейс](https://sun9-48.vkuserphoto.ru/s/v1/ig2/fmo0Up_WAGQd0lrKbUM_WrMnaj6T2hPqoDjRTDp2l6Ll-lvC8qFXvzOPH2fRc1zgReOkScKJJzHzoXAYdyZcevH1TYAo2A.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720&from=bu&cs=1280x0)
+
 ## Последняя сборка
 
 [Скачать (Google disk)](https://drive.google.com/drive/folders/1C4ZeZmNRJ6ceKrP2SFkgWfP4pimyxgiO?usp=sharing)
